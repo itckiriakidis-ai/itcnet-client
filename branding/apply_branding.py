@@ -20,9 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "branding"
 
-APP_NAME = "ITCNET"
-DESCRIPTION = "ITCNET Remote Support - I.T. Center KiriakidiS"
-COPYRIGHT = ("ITCNET by I.T. Center KiriakidiS. Based on RustDesk "
+APP_NAME = "ITC-NET"
+DESCRIPTION = "ITC-NET Remote Support - I.T. Center KiriakidiS"
+COPYRIGHT = ("ITC-NET by I.T. Center KiriakidiS. Based on RustDesk "
              "(c) Purslane Tech Pte. Ltd., AGPL-3.0")
 RED = "E81820"
 DARK = "484848"
@@ -113,7 +113,7 @@ def logos():
         x = 132
         d.text((x, 60), "ITC", font=font, fill="#" + RED, anchor="lm")
         x += d.textlength("ITC", font=font)
-        d.text((x, 60), "NET", font=font, fill=color, anchor="lm")
+        d.text((x, 60), "-NET", font=font, fill=color, anchor="lm")
         bbox = im.getbbox()
         im = im.crop((0, 0, bbox[2] + 4, H))
         im.save(ROOT / "flutter/assets" / name)
@@ -126,6 +126,11 @@ def logos():
 def code():
     edit("libs/hbb_common/src/config.rs", [
         ('RwLock::new("RustDesk".to_owned())', f'RwLock::new("{APP_NAME}".to_owned())'),
+    ])
+    edit("libs/hbb_common/src/config.rs", [
+        ('pub static ref DEFAULT_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();',
+         'pub static ref DEFAULT_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = '
+         'RwLock::new(HashMap::from([("theme".to_owned(), "dark".to_owned())]));'),
     ])
     if SERVER and KEY:
         edit("libs/hbb_common/src/config.rs", [
