@@ -1,0 +1,29 @@
+name: ITC-NET window tests
+description: Checks the client window and takes its pictures
+runs:
+  using: composite
+  steps:
+    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      with:
+        channel: stable
+        flutter-version: 3.24.5
+    - name: Check and test the client window
+      shell: bash
+      working-directory: flutter
+      run: |
+        set -o pipefail
+        mkdir -p ../out
+        export FLUTTER_ROOT="$(dirname "$(dirname "$(which flutter)")")" ITC_SHOTS=1
+        {
+          flutter pub get &&
+          flutter analyze --no-fatal-infos lib/itc/itc_client_view.dart lib/itc/itc_requests.dart test/itc_client_view_test.dart &&
+          flutter test --update-goldens test/itc_client_view_test.dart
+        } 2>&1 | tee ../out/window.log
+    - if: always()
+      shell: bash
+      run: cp -r flutter/test/shots out/ || true
+    - if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: out-window
+        path: out

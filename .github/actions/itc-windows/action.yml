@@ -1,0 +1,139 @@
+name: ITC-NET for Windows
+description: Builds the program once and packs the two editions
+inputs:
+  server:
+    description: server
+    required: true
+  key:
+    description: key
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
+      with:
+        script: |
+          core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+          core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+    - name: Apply ITC-NET branding and server
+      shell: bash
+      env:
+        ITCNET_SERVER: ${{ inputs.server }}
+        ITCNET_KEY: ${{ inputs.key }}
+      run: |
+        if [ -z "$ITCNET_SERVER" ] || [ -z "$ITCNET_KEY" ]; then
+          echo "Set the secrets ITCNET_SERVER and ITCNET_KEY first"; exit 1
+        fi
+        python branding/apply_branding.py --code-only
+        python branding/itc_hooks.py
+        grep -q "\"$ITCNET_SERVER\"" libs/hbb_common/src/config.rs
+    - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: bridge-artifact
+        path: ./
+    - uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
+      with:
+        version: 15.0.6
+    - uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
+      with:
+        channel: stable
+        flutter-version: 3.24.5
+        architecture: x64
+    - name: Replace engine with rustdesk custom flutter engine
+      shell: pwsh
+      run: |
+        flutter precache --windows
+        Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+        Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
+        mv -Force windows-x64-release/*  C:/hostedtoolcache/windows/flutter/stable-3.24.5-x64/bin/cache/artifacts/engine/windows-x64-release/
+    - name: Patch flutter
+      shell: bash
+      run: |
+        cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff "$(dirname "$(dirname "$(which flutter)")")"
+        cd "$(dirname "$(dirname "$(which flutter)")")"
+        git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+    - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+      with:
+        toolchain: "1.75"
+        targets: x86_64-pc-windows-msvc
+        components: rustfmt
+    - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+      with:
+        prefix-key: windows-2022
+    - uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+      with:
+        vcpkgDirectory: C:\vcpkg
+        vcpkgGitCommitId: 9e593bb18ea69cc5095e012465dcd675a822ed0d
+        doNotCache: false
+    - name: Install vcpkg dependencies
+      env:
+        VCPKG_DEFAULT_HOST_TRIPLET: x64-windows-static
+        VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+      shell: bash
+      run: |
+        set -o pipefail
+        mkdir -p out
+        $VCPKG_ROOT/vcpkg install --triplet x64-windows-static --x-install-root="$VCPKG_ROOT/installed" 2>&1 | tee out/vcpkg.log
+    - name: Build
+      shell: bash
+      run: |
+        set -o pipefail
+        python build.py --portable --flutter --skip-portable-pack --hwcodec --vram 2>&1 | tee out/build.log
+        mv ./flutter/build/windows/x64/runner/Release ./rustdesk
+    - name: Add the display and printer drivers
+      shell: pwsh
+      run: |
+        Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
+        Expand-Archive usbmmidd_v2.zip -DestinationPath .
+        Remove-Item -Path usbmmidd_v2\Win32 -Recurse
+        Remove-Item -Path "usbmmidd_v2\deviceinstaller64.exe", "usbmmidd_v2\deviceinstaller.exe", "usbmmidd_v2\usbmmidd.bat"
+        mv -Force .\usbmmidd_v2 ./rustdesk
+        $base = 'https://github.com/rustdesk/hbb_common/releases/download/driver'
+        foreach ($f in 'rustdesk_printer_driver_v4-1.4.zip','printer_driver_adapter.zip','sha256sums') {
+          Invoke-WebRequest -Uri "$base/$f" -OutFile $f
+        }
+        foreach ($f in 'rustdesk_printer_driver_v4-1.4.zip','printer_driver_adapter.zip') {
+          $want = (Select-String -Path .\sha256sums -Pattern ('^([a-fA-F0-9]{64}) \*' + [regex]::Escape($f) + '$')).Matches.Groups[1].Value
+          if ($want -ne (Get-FileHash $f -Algorithm SHA256).Hash) { throw "checksum of $f does not match" }
+          Expand-Archive $f -DestinationPath .
+        }
+        mkdir ./rustdesk/drivers
+        mv -Force .\rustdesk_printer_driver_v4-1.4 ./rustdesk/drivers/RustDeskPrinterDriver
+        mv -Force .\printer_driver_adapter.dll ./rustdesk
+    - name: Keep Runner.res for the packager
+      shell: bash
+      run: |
+        res=$(find . -name Runner.res | head -1)
+        if [ -n "$res" ]; then cp "$res" ./libs/portable/Runner.res; fi
+    - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: topmostwindow-artifacts-x64
+        path: ./rustdesk
+    - name: Pack the two editions
+      shell: bash
+      run: |
+        set -eo pipefail
+        sed -i '/dpiAware/d' res/manifest.xml
+        pip3 install -r libs/portable/requirements.txt
+        mkdir -p dist
+        exe=rustdesk.exe
+        for e in client:ITC-NET tech:ITC-NET-TECH; do
+          edition=${e%%:*}; name=${e#*:}
+          mv "rustdesk/$exe" "rustdesk/$name.exe"; exe="$name.exe"
+          printf '%s' "$edition" > rustdesk/itc-edition.txt
+          (cd libs/portable && python generate.py -f ../../rustdesk/ -o . -e "../../rustdesk/$exe") 2>&1 | tail -40 | tee "out/pack-$edition.log"
+          mv target/release/rustdesk-portable-packer.exe "dist/$name.exe"
+        done
+        sha256sum dist/*.exe | tee out/sha256.txt
+        ls -l dist rustdesk > out/files.txt
+    - uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
+      with:
+        prerelease: true
+        tag_name: itc-net-test
+        name: ITC-NET (δοκιμαστική)
+        files: dist/*.exe
+    - if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: out-windows
+        path: out
