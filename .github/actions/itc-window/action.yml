@@ -17,7 +17,7 @@ runs:
         {
           flutter pub get &&
           flutter analyze --no-fatal-infos lib/itc/itc_client_view.dart lib/itc/itc_requests.dart test/itc_client_view_test.dart &&
-          flutter test --update-goldens test/itc_client_view_test.dart
+          timeout 300 flutter test --update-goldens test/itc_client_view_test.dart
         } 2>&1 | tee ../out/window.log
     - if: always()
       shell: bash

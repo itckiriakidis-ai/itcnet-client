@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,10 +26,16 @@ Future<void> _loadFonts() async {
 
 void main() {
   late String saved;
+  late ui.Image logo;
   late ValueNotifier<ItcPage> page;
   late ItcRequestStore store;
 
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    await _loadFonts();
+    // Decoded here because a widget test's fake clock never finishes loading it.
+    logo = await decodeImageFromList(
+        File('assets/logo_dark.png').readAsBytesSync());
+  });
   setUp(() {
     saved = '';
     page = ValueNotifier(ItcPage.home);
@@ -45,7 +52,7 @@ void main() {
       home: ItcClientView(
         page: page,
         store: store,
-        logo: Image.file(File('assets/logo_dark.png')),
+        logo: RawImage(image: logo),
         idBuilder: (context, build) => build(id),
         onCopyId: () {},
         onSettings: () {},
@@ -56,10 +63,6 @@ void main() {
 
   Future<void> shot(WidgetTester tester, String name) async {
     if (Platform.environment['ITC_SHOTS'] == null) return;
-    for (final image in tester.widgetList<Image>(find.byType(Image))) {
-      await tester.runAsync(() =>
-          precacheImage(image.image, tester.element(find.byType(ItcClientView))));
-    }
     await tester.pumpAndSettle();
     await expectLater(
         find.byType(ItcClientView), matchesGoldenFile('shots/$name.png'));
