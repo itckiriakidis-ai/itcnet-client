@@ -1,0 +1,47 @@
+name: ITC-NET
+on:
+  push:
+    branches: [itc-net-client]
+permissions:
+  contents: write
+concurrency:
+  group: itc-net
+  cancel-in-progress: true
+jobs:
+  window:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: ./.github/actions/itc-window
+  bridge:
+    needs: window
+    uses: ./.github/workflows/bridge.yml
+  topmost:
+    needs: window
+    uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
+    with:
+      target: windows-2022
+      configuration: Release
+      platform: x64
+      target_version: Windows10
+  windows:
+    needs: [bridge, topmost]
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/itc-windows
+        with:
+          server: ${{ secrets.ITCNET_SERVER }}
+          key: ${{ secrets.ITCNET_KEY }}
+  report:
+    if: always()
+    needs: [window, bridge, topmost, windows]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: ./.github/actions/itc-report
+        with:
+          needs: ${{ toJSON(needs) }}
+          token: ${{ github.token }}
