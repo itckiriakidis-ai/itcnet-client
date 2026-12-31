@@ -56,6 +56,10 @@ void main() {
 
   Future<void> shot(WidgetTester tester, String name) async {
     if (Platform.environment['ITC_SHOTS'] == null) return;
+    for (final image in tester.widgetList<Image>(find.byType(Image))) {
+      await tester.runAsync(() =>
+          precacheImage(image.image, tester.element(find.byType(ItcClientView))));
+    }
     await tester.pumpAndSettle();
     await expectLater(
         find.byType(ItcClientView), matchesGoldenFile('shots/$name.png'));
@@ -99,6 +103,8 @@ void main() {
     expect(find.text('Γράψτε ένα τηλέφωνο με 10 ψηφία.'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('itc-phone')), '6900000000');
+    await tester.pumpAndSettle();
+    expect(find.text('Γράψτε ένα τηλέφωνο με 10 ψηφία.'), findsNothing);
     await shot(tester, '2-request');
     await tester.tap(find.text('Αποθήκευση'));
     await tester.pumpAndSettle();

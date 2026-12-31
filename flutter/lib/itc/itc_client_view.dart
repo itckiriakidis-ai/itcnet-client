@@ -163,8 +163,10 @@ class _ItcClientViewState extends State<ItcClientView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Flexible(child: SizedBox(height: 46, child: widget.logo)),
-          const Spacer(),
+          Expanded(
+              child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(height: 46, child: widget.logo))),
           IconButton(
             tooltip: 'Ρυθμίσεις',
             icon: const Icon(Icons.settings_outlined, size: 20, color: _quiet),
@@ -283,6 +285,9 @@ class _ItcClientViewState extends State<ItcClientView> {
       minLines: lines,
       maxLines: lines,
       keyboardType: lines > 1 ? TextInputType.multiline : keyboard,
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
       style: const TextStyle(color: _ink, fontSize: 15),
       decoration: InputDecoration(
         hintText: hint,
