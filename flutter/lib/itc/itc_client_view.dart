@@ -73,6 +73,8 @@ class _ItcClientViewState extends State<ItcClientView> {
   final _person = TextEditingController();
   final _afm = TextEditingController();
   final _name = TextEditingController();
+  final _surname = TextEditingController();
+  final _email = TextEditingController();
   final _replies = <int, _Reply>{};
   String _program = '';
   String _printer = '';
@@ -98,7 +100,15 @@ class _ItcClientViewState extends State<ItcClientView> {
   void dispose() {
     widget.page.removeListener(_onPage);
     _service.removeListener(_onService);
-    for (final c in [_text, _phone, _person, _afm, _name]) {
+    for (final c in [
+      _text,
+      _phone,
+      _person,
+      _afm,
+      _name,
+      _surname,
+      _email
+    ]) {
       c.dispose();
     }
     for (final r in _replies.values) {
@@ -195,27 +205,34 @@ class _ItcClientViewState extends State<ItcClientView> {
     });
   }
 
+  static final _emailForm = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   static bool _phoneOk(String phone) =>
       phone.replaceAll(RegExp(r'\D'), '').length >= 10;
 
   Future<void> _signUp() async {
     final afm = _afm.text.replaceAll(RegExp(r'\D'), '');
     final name = _name.text.trim();
+    final surname = _surname.text.trim();
+    final email = _email.text.trim();
     final phone = _phone.text.trim();
     final error = !itcValidAfm(afm)
         ? 'Το ΑΦΜ δεν είναι σωστό. Ελέγξτε τα 9 ψηφία.'
-        : name.isEmpty
-            ? 'Γράψτε το όνομά σας.'
-            : !_phoneOk(phone)
-                ? 'Γράψτε ένα τηλέφωνο με 10 ψηφία.'
-                : null;
+        : name.isEmpty || surname.isEmpty
+            ? 'Γράψτε το όνομα και το επώνυμό σας.'
+            : email.isNotEmpty && !_emailForm.hasMatch(email)
+                ? 'Το email δεν είναι σωστό. Διορθώστε το ή αφήστε το κενό.'
+                : phone.isNotEmpty && !_phoneOk(phone)
+                    ? 'Το κινητό θέλει 10 ψηφία. Διορθώστε το ή αφήστε το κενό.'
+                    : null;
     if (error != null) {
       setState(() => _error = error);
       return;
     }
     await _try(() async {
-      await _service.signUp(afm, name, phone);
-      if (_person.text.isEmpty) _person.text = name;
+      await _service.signUp(
+          afm: afm, name: name, surname: surname, email: email, phone: phone);
+      if (_person.text.isEmpty) _person.text = '$name $surname';
     });
   }
 
@@ -348,9 +365,34 @@ class _ItcClientViewState extends State<ItcClientView> {
                   const _Label('ΑΦΜ επιχείρησης'),
                   _field(_afm, const Key('itc-afm'),
                       keyboard: TextInputType.number),
-                  const _Label('Το όνομά σας'),
-                  _field(_name, const Key('itc-name')),
-                  const _Label('Τηλέφωνο'),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _Label('Όνομα'),
+                            _field(_name, const Key('itc-name')),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _Label('Επώνυμο'),
+                            _field(_surname, const Key('itc-surname')),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const _Label('Εταιρικό email (προαιρετικό)'),
+                  _field(_email, const Key('itc-email'),
+                      keyboard: TextInputType.emailAddress),
+                  const _Label('Κινητό (προαιρετικό)'),
                   _field(_phone, const Key('itc-phone'),
                       keyboard: TextInputType.phone),
                 ] else if (_service.state == ItcState.waiting) ...[

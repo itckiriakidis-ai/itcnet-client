@@ -221,10 +221,17 @@ class ItcService extends ChangeNotifier {
     if (state == ItcState.ready && !_busy) await _refresh();
   }
 
-  Future<void> signUp(String afm, String name, String phone) async {
+  Future<void> signUp(
+      {required String afm,
+      required String name,
+      required String surname,
+      String email = '',
+      String phone = ''}) async {
     final answer = await _call('/register', fields: {
       'afm': afm,
       'name': name,
+      'surname': surname,
+      'email': email,
       'phone': phone,
       'pc': computer,
     }) as Map;

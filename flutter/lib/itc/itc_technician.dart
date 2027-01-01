@@ -118,6 +118,7 @@ class _ItcTechnicianBarState extends State<ItcTechnicianBar> {
           const SizedBox(width: 7),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Συνδέεσαι ως',
