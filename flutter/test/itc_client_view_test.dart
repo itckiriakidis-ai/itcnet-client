@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/itc/itc_client_view.dart';
+import 'package:flutter_hbb/itc/itc_printers.dart';
 import 'package:flutter_hbb/itc/itc_requests.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,7 +46,7 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester, {String id = '123 456 789'}) async {
-    tester.view.physicalSize = const Size(400, 640);
+    tester.view.physicalSize = const Size(400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -52,6 +54,7 @@ void main() {
       home: ItcClientView(
         page: page,
         store: store,
+        printers: () => ['Brother DCP-L5500DN', 'Lexmark CS310'],
         logo: RawImage(image: logo),
         idBuilder: (context, build) => build(id),
         onCopyId: () {},
@@ -122,12 +125,21 @@ void main() {
     page.value = ItcPage.order;
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const Key('itc-text')), '2 toner για τον Brother');
+        find.byKey(const Key('itc-text')), '2 τόνερ');
     await tester.enterText(find.byKey(const Key('itc-phone')), '2384000000');
+    await tester.tap(find.text('Αποθήκευση'));
+    await tester.pumpAndSettle();
+    expect(find.text('Διαλέξτε για ποιον εκτυπωτή είναι.'), findsOneWidget);
+    expect(store.load(), isEmpty);
+
+    await tester.ensureVisible(find.text('Brother DCP-L5500DN'));
+    await tester.tap(find.text('Brother DCP-L5500DN'));
+    await tester.pumpAndSettle();
     await shot(tester, '3-order');
     await tester.tap(find.text('Αποθήκευση'));
     await tester.pumpAndSettle();
     expect(store.load().single.kind, ItcKind.order);
+    expect(store.load().single.printer, 'Brother DCP-L5500DN');
     await shot(tester, '4-list');
   });
 
@@ -138,6 +150,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('123 456 789'), findsOneWidget);
     await shot(tester, '5-remote');
+  });
+
+  testWidgets('an order for something else needs no printer', (tester) async {
+    await pump(tester);
+    page.value = ItcPage.order;
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('itc-text')), 'Ένα laptop');
+    await tester.enterText(find.byKey(const Key('itc-phone')), '2384000000');
+    await tester.tap(find.text('Αποθήκευση'));
+    await tester.pumpAndSettle();
+    expect(store.load().single.printer, '');
+  });
+
+  test('printers come out once, by model, without the virtual ones', () {
+    final json = jsonEncode([
+      for (final p in [
+        ['A4', 'Brother DCP-L5500DN series', '192.168.1.10'],
+        ['A5', 'Brother DCP-L5500DN series', 'WSD-1'],
+        ['Brother DCP-L5500DN series Printer', 'Microsoft IPP Class Driver', 'WSD-1'],
+        ['Bullzip PDF Printer', 'Bullzip PDF Printer', 'BULLZIP'],
+        ['Fax', 'Microsoft Shared Fax Driver', 'SHRFAX:'],
+        ['Lexmark CS310', 'Lexmark CS310 Series PS3', 'ET1'],
+        ['Microsoft Print to PDF', 'Microsoft Print To PDF', 'PORTPROMPT:'],
+        ['OneNote (Desktop)', 'Send to Microsoft OneNote 16 Driver', 'nul:'],
+        ['Snagit 2025', 'Snagit 25 Printer', r'C:\ProgramData\x'],
+        [r'\\SERVER\HP LaserJet M404', '', ''],
+      ])
+        {'name': p[0], 'driver': p[1], 'port': p[2]}
+    ]);
+    expect(itcPrinterModels(json),
+        ['Brother DCP-L5500DN', 'HP LaserJet M404', 'Lexmark CS310']);
+    expect(itcPrinterModels(''), isEmpty);
+    expect(itcPrinterModels('{}'), isEmpty);
   });
 
   test('an unreadable store counts as empty', () {

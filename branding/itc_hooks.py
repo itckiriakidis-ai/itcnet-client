@@ -35,6 +35,15 @@ HOOKS = {
     if !s0.is_empty() {
 '''),
     ],
+    "src/flutter_ffi.rs": [
+        # the printer list of the order page
+        ('''pub fn main_get_common(key: String) -> String {
+''', '''pub fn main_get_common(key: String) -> String {
+    if key == "itc-printers" {
+        return crate::itc::printers();
+    }
+'''),
+    ],
     "src/tray.rs": [
         # our pages in the tray menu of the client edition
         ('''    let open_i = MenuItem::new(translate("Open".to_owned()), true, None);
@@ -64,7 +73,7 @@ HOOKS = {
          "import 'common/widgets/overlay.dart';\n"
          "import 'itc/itc_client_page.dart' show openItcPage;\n"),
         ("var imcomingOnlyHomeSize = Size(280, 300);",
-         "var imcomingOnlyHomeSize = Size(400, 640); // ITC-NET client window"),
+         "var imcomingOnlyHomeSize = Size(400, 600); // ITC-NET client window"),
         # links from our tray menu
         ('''  } else if (uri.authority == "config") {
 ''', '''  } else if (uri.authority == "itc") {
@@ -87,6 +96,14 @@ HOOKS = {
       return _buildBlock(child: const ItcClientPage());
     }
     return _buildBlock(
+'''),
+        # RustDesk measures its own small page, which we do not show
+        ('''      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _updateWindowSize();
+      });
+''', '''      WidgetsBinding.instance.addPostFrameCallback((_) {
+        windowManager.setSize(getIncomingOnlyHomeSize());
+      });
 '''),
     ],
 }

@@ -63,3 +63,35 @@ pub const TRAY_PAGES: &[(&str, &str)] = &[
 pub fn page_link(page: &str) -> String {
     format!("{}itc/{}", crate::get_uri_prefix(), page)
 }
+
+/// The printers of this computer as JSON `[{"name","driver","port"}]`, so the customer can
+/// say which one an order is for. Choosing the real ones is up to flutter/lib/itc.
+#[cfg(target_os = "windows")]
+pub fn printers() -> String {
+    use winreg::{enums::*, RegKey};
+    const KEY: &str = "SYSTEM\\CurrentControlSet\\Control\\Print\\Printers";
+    let mut found = Vec::new();
+    if let Ok(key) = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(KEY, KEY_READ) {
+        for name in key.enum_keys().flatten() {
+            let Ok(printer) = key.open_subkey_with_flags(&name, KEY_READ) else {
+                continue;
+            };
+            let value = |v: &str| printer.get_value::<String, _>(v).unwrap_or_default();
+            found.push(serde_json::json!({
+                "name": name, "driver": value("Printer Driver"), "port": value("Port"),
+            }));
+        }
+    }
+    // printers shared by another computer are not in that key
+    for name in crate::platform::windows::get_printer_names().unwrap_or_default() {
+        if name.starts_with("\\\\") {
+            found.push(serde_json::json!({"name": name, "driver": "", "port": ""}));
+        }
+    }
+    serde_json::Value::Array(found).to_string()
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn printers() -> String {
+    "[]".to_owned()
+}

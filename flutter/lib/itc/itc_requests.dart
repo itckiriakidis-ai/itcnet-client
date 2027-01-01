@@ -6,6 +6,9 @@ enum ItcKind { request, order }
 class ItcRequest {
   final ItcKind kind;
   final String program;
+
+  /// The printer an order is for, empty when it is not about one.
+  final String printer;
   final String text;
   final String phone;
   final DateTime created;
@@ -16,11 +19,13 @@ class ItcRequest {
     required this.phone,
     required this.created,
     this.program = '',
+    this.printer = '',
   });
 
   Map<String, dynamic> toJson() => {
         'kind': kind.name,
         'program': program,
+        'printer': printer,
         'text': text,
         'phone': phone,
         'created': created.toUtc().toIso8601String(),
@@ -34,6 +39,7 @@ class ItcRequest {
     return ItcRequest(
       kind: json['kind'] == ItcKind.order.name ? ItcKind.order : ItcKind.request,
       program: '${json['program'] ?? ''}',
+      printer: '${json['printer'] ?? ''}',
       text: text,
       phone: '${json['phone'] ?? ''}',
       created: created.toLocal(),

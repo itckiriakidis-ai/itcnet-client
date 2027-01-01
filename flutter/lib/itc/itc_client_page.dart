@@ -8,6 +8,7 @@ import '../models/platform_model.dart';
 import '../models/server_model.dart';
 import '../utils/multi_window_manager.dart';
 import 'itc_client_view.dart';
+import 'itc_printers.dart';
 import 'itc_requests.dart';
 
 const _kRequestsOption = 'itc-requests';
@@ -41,6 +42,8 @@ class ItcClientPage extends StatelessWidget {
       child: ItcClientView(
         page: _page,
         store: _store,
+        printers: () =>
+            itcPrinterModels(bind.mainGetCommonSync(key: 'itc-printers')),
         logo: Image.asset('assets/logo_dark.png',
             alignment: Alignment.centerLeft, fit: BoxFit.contain),
         idBuilder: (context, build) => ChangeNotifierProvider.value(

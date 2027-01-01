@@ -20,6 +20,10 @@ const _programs = [
   'Κάτι άλλο'
 ];
 
+const kItcNotSure = 'Δεν είμαι σίγουρος';
+final _aboutPrinter =
+    RegExp('toner|τ[οό]νερ|μελ[αά]ν|drum', caseSensitive: false);
+
 enum ItcPage { home, request, order, list, remote, contact }
 
 /// The whole window of the client edition. It knows nothing about RustDesk, so it can
@@ -27,6 +31,9 @@ enum ItcPage { home, request, order, list, remote, contact }
 class ItcClientView extends StatefulWidget {
   final ValueNotifier<ItcPage> page;
   final ItcRequestStore store;
+
+  /// The printer models of this computer, asked when the order page opens.
+  final List<String> Function() printers;
   final Widget logo;
 
   /// The ID of this computer, empty until the server answers.
@@ -41,6 +48,7 @@ class ItcClientView extends StatefulWidget {
     Key? key,
     required this.page,
     required this.store,
+    required this.printers,
     required this.logo,
     required this.idBuilder,
     required this.onCopyId,
@@ -56,6 +64,8 @@ class _ItcClientViewState extends State<ItcClientView> {
   final _text = TextEditingController();
   final _phone = TextEditingController();
   String _program = '';
+  String _printer = '';
+  List<String> _printers = [];
   String? _error;
   bool _saving = false;
 
@@ -63,6 +73,7 @@ class _ItcClientViewState extends State<ItcClientView> {
   void initState() {
     super.initState();
     widget.page.addListener(_onPage);
+    _readPrinters();
   }
 
   @override
@@ -73,7 +84,14 @@ class _ItcClientViewState extends State<ItcClientView> {
     super.dispose();
   }
 
-  void _onPage() => setState(() => _error = null);
+  void _onPage() => setState(() {
+        _error = null;
+        _readPrinters();
+      });
+
+  void _readPrinters() {
+    if (widget.page.value == ItcPage.order) _printers = widget.printers();
+  }
 
   void _go(ItcPage page) => widget.page.value = page;
 
@@ -89,6 +107,11 @@ class _ItcClientViewState extends State<ItcClientView> {
       error = isRequest
           ? 'Γράψτε μας με λίγα λόγια τι συμβαίνει.'
           : 'Γράψτε μας τι χρειάζεστε.';
+    } else if (!isRequest &&
+        _printers.isNotEmpty &&
+        _printer.isEmpty &&
+        _aboutPrinter.hasMatch(text)) {
+      error = 'Διαλέξτε για ποιον εκτυπωτή είναι.';
     } else if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
       error = 'Γράψτε ένα τηλέφωνο με 10 ψηφία.';
     }
@@ -101,6 +124,7 @@ class _ItcClientViewState extends State<ItcClientView> {
       await widget.store.add(ItcRequest(
         kind: kind,
         program: isRequest ? _program : '',
+        printer: isRequest ? '' : _printer,
         text: text,
         phone: phone,
         created: DateTime.now(),
@@ -111,6 +135,7 @@ class _ItcClientViewState extends State<ItcClientView> {
     if (!mounted) return;
     _text.clear();
     _program = '';
+    _printer = '';
     _go(ItcPage.list);
   }
 
@@ -228,27 +253,18 @@ class _ItcClientViewState extends State<ItcClientView> {
       [
         if (isRequest) ...[
           const _Label('Για ποιο πρόγραμμα;'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final p in _programs)
-              ChoiceChip(
-                label: Text(p),
-                selected: _program == p,
-                showCheckmark: false,
-                backgroundColor: _card,
-                selectedColor: const Color(0xFF3A1B1F),
-                labelStyle: const TextStyle(color: _ink, fontSize: 14),
-                side: BorderSide(color: _program == p ? _red : _line),
-                shape: const StadiumBorder(),
-                onSelected: (_) => setState(() => _program = p),
-              ),
-          ]),
+          _choices(_programs, _program, (p) => _program = p),
+        ] else if (_printers.isNotEmpty) ...[
+          const _Label('Αν είναι για εκτυπωτή, για ποιον;'),
+          _choices([..._printers, kItcNotSure], _printer,
+              (p) => _printer = p == _printer ? '' : p),
         ],
         _Label(isRequest ? 'Τι συμβαίνει;' : 'Τι χρειάζεστε;'),
         _field(_text, const Key('itc-text'),
             lines: 5,
             hint: isRequest
                 ? 'π.χ. Δεν τυπώνει το τιμολόγιο'
-                : 'π.χ. 2 toner για τον Brother'),
+                : 'π.χ. 2 toner'),
         const _Label('Τηλέφωνο για να σας πάρουμε'),
         _field(_phone, const Key('itc-phone'),
             keyboard: TextInputType.phone),
@@ -273,6 +289,26 @@ class _ItcClientViewState extends State<ItcClientView> {
       ),
     );
   }
+
+  Widget _choices(
+          List<String> options, String chosen, void Function(String) choose) =>
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final o in options)
+          ChoiceChip(
+            label: Text(o),
+            selected: chosen == o,
+            showCheckmark: false,
+            backgroundColor: _card,
+            selectedColor: const Color(0xFF3A1B1F),
+            labelStyle: const TextStyle(color: _ink, fontSize: 14),
+            side: BorderSide(color: chosen == o ? _red : _line),
+            shape: const StadiumBorder(),
+            onSelected: (_) => setState(() {
+              choose(o);
+              _error = null;
+            }),
+          ),
+      ]);
 
   Widget _field(TextEditingController controller, Key key,
       {int lines = 1, String? hint, TextInputType? keyboard}) {
@@ -494,7 +530,13 @@ class _RequestCard extends StatelessWidget {
     String two(int n) => n.toString().padLeft(2, '0');
     final d = request.created;
     final title = request.kind == ItcKind.order
-        ? 'Παραγγελία'
+        ? [
+            'Παραγγελία',
+            if (request.printer.isNotEmpty)
+              request.printer == kItcNotSure
+                  ? 'ο εκτυπωτής δεν είναι σίγουρος'
+                  : request.printer
+          ].join(' · ')
         : 'Αίτημα · ${request.program}';
     return Container(
       width: double.infinity,
