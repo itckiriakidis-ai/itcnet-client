@@ -5,8 +5,18 @@
 //! No secrets belong here: the source is available to every customer (AGPL-3.0).
 
 use base::config::keys;
-use hbb_common::{config, log};
-use std::path::Path;
+use hbb_common::{
+    bail, config, log,
+    tokio::{self, sync::oneshot},
+    ResultType,
+};
+use serde_json::{json, Value};
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
 const EDITION_FILE: &str = "itc-edition.txt";
 const TECH_APP_NAME: &str = "ITC-NET-TECH";
@@ -94,4 +104,120 @@ pub fn printers() -> String {
 #[cfg(not(target_os = "windows"))]
 pub fn printers() -> String {
     "[]".to_owned()
+}
+
+/* ---- kiriakidis.biz: what a computer that the customer signed up tells our site ---- */
+
+const API: &str = "https://www.kiriakidis.biz/wp-json/itc/v1";
+/// The secret of this computer, written by flutter/lib/itc after the sign-up.
+const TOKEN_OPTION: &str = "itc-device";
+const VISIT_BEAT: Duration = Duration::from_secs(60);
+
+lazy_static::lazy_static! {
+    static ref VISITS: Mutex<HashMap<i32, oneshot::Sender<()>>> = Default::default();
+}
+
+/// Our own requests carry that secret, so they never accept a bad certificate.
+async fn call(
+    method: reqwest::Method,
+    path: &str,
+    token: &str,
+    body: Option<Value>,
+) -> ResultType<Value> {
+    let url = format!("{API}{path}");
+    let client = crate::hbbs_http::create_http_client_async_with_url_strict(&url).await?;
+    let mut request = client
+        .request(method, &url)
+        .timeout(Duration::from_secs(20))
+        .header("X-ITC-Device", token);
+    if let Some(body) = body {
+        request = request.json(&body);
+    }
+    let response = request.send().await?;
+    if !response.status().is_success() {
+        bail!("{} answered {}", path, response.status());
+    }
+    Ok(response.json().await?)
+}
+
+/// Called with every event RustDesk would report to its own server. Ours are two: who
+/// connected, once he is let in, and that the connection closed.
+pub fn on_connection_event(conn: i32, event: &Value) {
+    if !config::is_incoming_only() {
+        return;
+    }
+    if event["action"] == "close" {
+        VISITS.lock().unwrap().remove(&conn); // ends report_visit
+    } else if let Some(peer) = event["peer"].as_array() {
+        let text = |i: usize| {
+            let value = peer.get(i).and_then(|v| v.as_str()).unwrap_or_default();
+            value.to_owned()
+        };
+        let (stop, stopped) = oneshot::channel();
+        VISITS.lock().unwrap().insert(conn, stop);
+        tokio::spawn(report_visit(text(0), text(1), stopped));
+    }
+}
+
+/// Says every minute for how long the technician has been connected. When this computer
+/// loses power or its line, our site ends the visit at the last time it heard.
+async fn report_visit(peer: String, name: String, mut stopped: oneshot::Receiver<()>) {
+    let began = Instant::now();
+    let mut over = false;
+    let mut tries = 0;
+    loop {
+        let token = config::Config::get_option(TOKEN_OPTION);
+        let mut sent = token.is_empty();
+        if !sent {
+            let body = json!({"peer": peer, "name": name, "seconds": began.elapsed().as_secs()});
+            match call(reqwest::Method::POST, "/visit", &token, Some(body)).await {
+                Ok(_) => sent = true,
+                Err(err) => log::warn!("visit not reported: {err}"),
+            }
+        }
+        if over {
+            tries += 1;
+            if sent || tries >= 3 {
+                return;
+            }
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            continue;
+        }
+        tokio::select! {
+            _ = &mut stopped => over = true,
+            _ = tokio::time::sleep(VISIT_BEAT) => {}
+        }
+    }
+}
+
+/// From the tray: opens the window when we answered one of this computer's requests.
+#[cfg(windows)]
+pub fn watch_replies() {
+    if config::is_incoming_only() {
+        std::thread::spawn(watch_replies_);
+    }
+}
+
+#[cfg(windows)]
+#[tokio::main(flavor = "current_thread")]
+async fn watch_replies_() {
+    let seen_file = config::Config::path("itc-last-reply");
+    loop {
+        tokio::time::sleep(Duration::from_secs(120)).await;
+        let token = crate::ipc::get_option_async(TOKEN_OPTION).await;
+        if token.is_empty() {
+            continue;
+        }
+        let Ok(news) = call(reqwest::Method::GET, "/news", &token, None).await else {
+            continue;
+        };
+        let last = news["last"].as_i64().unwrap_or_default();
+        let seen = std::fs::read_to_string(&seen_file)
+            .ok()
+            .and_then(|s| s.trim().parse::<i64>().ok())
+            .unwrap_or_default();
+        if last > seen && std::fs::write(&seen_file, last.to_string()).is_ok() {
+            crate::run_me(vec![page_link("reply")]).ok();
+        }
+    }
 }
