@@ -16,8 +16,8 @@ runs:
         export FLUTTER_ROOT="$(dirname "$(dirname "$(which flutter)")")" ITC_SHOTS=1
         {
           flutter pub get &&
-          flutter analyze --no-fatal-infos lib/itc/itc_client_view.dart lib/itc/itc_service.dart lib/itc/itc_printers.dart lib/itc/itc_photo.dart test/itc_client_view_test.dart &&
-          timeout 300 flutter test --update-goldens test/itc_client_view_test.dart
+          flutter analyze --no-fatal-infos lib/itc/itc_client_view.dart lib/itc/itc_service.dart lib/itc/itc_printers.dart lib/itc/itc_photo.dart lib/itc/itc_technician.dart test/itc_client_view_test.dart test/itc_technician_test.dart &&
+          timeout 300 flutter test --update-goldens test/itc_client_view_test.dart test/itc_technician_test.dart
         } 2>&1 | tee ../out/window.log
     - if: always()
       shell: bash

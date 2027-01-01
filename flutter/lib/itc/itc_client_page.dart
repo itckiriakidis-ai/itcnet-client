@@ -15,9 +15,31 @@ import 'itc_client_view.dart';
 import 'itc_photo.dart';
 import 'itc_printers.dart';
 import 'itc_service.dart';
+import 'itc_technician.dart';
 
 /// Also read by src/itc.rs.
 const _kDeviceOption = 'itc-device';
+
+const _kTechnicianOption = 'itc-technician';
+const _kSharedOption = 'itc-shared-computer';
+
+/// The edition of our technicians (src/itc.rs).
+bool get isItcTechnicians => bind.mainGetAppNameSync() == 'ITC-NET-TECH';
+
+class ItcTechnicians extends StatelessWidget {
+  const ItcTechnicians({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) => ItcTechnicianBar(
+        name: bind.mainGetLocalOption(key: _kTechnicianOption),
+        shared: bind.mainGetLocalOption(key: _kSharedOption) == 'Y',
+        onChanged: (name, shared) {
+          bind.mainSetLocalOption(key: _kTechnicianOption, value: name);
+          bind.mainSetLocalOption(
+              key: _kSharedOption, value: shared ? 'Y' : '');
+        },
+      );
+}
 
 final _page = ValueNotifier(ItcPage.home);
 

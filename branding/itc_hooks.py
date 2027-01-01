@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOOKS = {
     "src/lib.rs": [
         # our module
-        ("mod tray;", "mod tray;\npub mod itc;"),
+        ("mod tray;", "mod tray;\npub mod itc;\npub mod itc_technician;"),
     ],
     "src/common.rs": [
         # which edition this is, before anything reads the settings
@@ -43,6 +43,17 @@ HOOKS = {
         return crate::itc::printers();
     }
 '''),
+    ],
+    "src/client.rs": [
+        # the technician's own name instead of the name of his computer
+        ('''            .collect::<Vec<_>>()
+            .join(" ");
+        #[cfg(not(target_os = "android"))]
+        let my_platform''', '''            .collect::<Vec<_>>()
+            .join(" ");
+        let display_name = crate::itc_technician::connection_name(display_name);
+        #[cfg(not(target_os = "android"))]
+        let my_platform'''),
     ],
     "src/server/connection.rs": [
         # who is connected and for how long, for our own site
@@ -111,6 +122,11 @@ HOOKS = {
       return _buildBlock(child: const ItcClientPage());
     }
     return _buildBlock(
+'''),
+        # who works here now, for the technicians
+        ('''      if (!isOutgoingOnly) buildIDBoard(context),
+''', '''      if (isItcTechnicians) const ItcTechnicians(),
+      if (!isOutgoingOnly) buildIDBoard(context),
 '''),
         # RustDesk measures its own small page, which we do not show
         ('''      WidgetsBinding.instance.addPostFrameCallback((_) {
