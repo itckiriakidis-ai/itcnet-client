@@ -44,7 +44,22 @@ HOOKS = {
     }
 '''),
     ],
+    "src/server/connection.rs": [
+        # who is connected and for how long, for our own site
+        ('''    fn post_conn_audit(&self, v: Value) {
+''', '''    fn post_conn_audit(&self, v: Value) {
+        crate::itc::on_connection_event(self.inner.id(), &v);
+'''),
+    ],
     "src/tray.rs": [
+        # the window opens when we answer
+        ('''        start_query_session_count(ipc_sender.clone());
+    });
+''', '''        start_query_session_count(ipc_sender.clone());
+    });
+    #[cfg(windows)]
+    crate::itc::watch_replies();
+'''),
         # our pages in the tray menu of the client edition
         ('''    let open_i = MenuItem::new(translate("Open".to_owned()), true, None);
 ''', '''    let open_i = MenuItem::new(translate("Open".to_owned()), true, None);

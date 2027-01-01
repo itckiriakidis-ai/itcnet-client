@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'itc_requests.dart';
+import 'itc_service.dart';
 
 const _red = Color(0xFFE81820);
 const _bg = Color(0xFF18191E);
@@ -30,7 +30,8 @@ enum ItcPage { home, request, order, list, remote, contact }
 /// be tested alone; `itc_client_page.dart` connects it to the program.
 class ItcClientView extends StatefulWidget {
   final ValueNotifier<ItcPage> page;
-  final ItcRequestStore store;
+  final ItcService service;
+  final Future<ItcPhoto?> Function() pickPhoto;
 
   /// The printer models of this computer, asked when the order page opens.
   final List<String> Function() printers;
@@ -40,20 +41,25 @@ class ItcClientView extends StatefulWidget {
   final Widget Function(BuildContext, Widget Function(String id)) idBuilder;
   final VoidCallback onCopyId;
 
-  /// Null when the program is installed.
+  /// Null when this version is installed.
   final VoidCallback? onInstall;
+
+  /// True when [onInstall] replaces an older installed version.
+  final bool updates;
   final VoidCallback onSettings;
 
   const ItcClientView({
     Key? key,
     required this.page,
-    required this.store,
+    required this.service,
+    required this.pickPhoto,
     required this.printers,
     required this.logo,
     required this.idBuilder,
     required this.onCopyId,
     required this.onSettings,
     this.onInstall,
+    this.updates = false,
   }) : super(key: key);
 
   @override
@@ -63,40 +69,88 @@ class ItcClientView extends StatefulWidget {
 class _ItcClientViewState extends State<ItcClientView> {
   final _text = TextEditingController();
   final _phone = TextEditingController();
+  final _person = TextEditingController();
+  final _afm = TextEditingController();
+  final _name = TextEditingController();
+  final _replies = <int, _Reply>{};
   String _program = '';
   String _printer = '';
-  List<String> _printers = [];
+  List<ItcMachine> _printers = [];
+  ItcPhoto? _photo;
   String? _error;
-  bool _saving = false;
+  bool _sending = false;
+
+  /// Kept until the request is through, so trying again never makes a second one.
+  String _uid = ItcService.newUid();
+
+  ItcService get _service => widget.service;
 
   @override
   void initState() {
     super.initState();
     widget.page.addListener(_onPage);
-    _readPrinters();
+    _service.addListener(_onService);
+    _prepare();
   }
 
   @override
   void dispose() {
     widget.page.removeListener(_onPage);
-    _text.dispose();
-    _phone.dispose();
+    _service.removeListener(_onService);
+    for (final c in [_text, _phone, _person, _afm, _name]) {
+      c.dispose();
+    }
+    for (final r in _replies.values) {
+      r.text.dispose();
+    }
     super.dispose();
   }
 
-  void _onPage() => setState(() {
-        _error = null;
-        _readPrinters();
-      });
+  void _onService() {
+    if (mounted) setState(_prepare);
+  }
 
-  void _readPrinters() {
-    if (widget.page.value == ItcPage.order) _printers = widget.printers();
+  void _onPage() {
+    setState(() {
+      _error = null;
+      _prepare();
+    });
+    if (widget.page.value == ItcPage.list) _service.refresh();
+  }
+
+  void _prepare() {
+    if (_phone.text.isEmpty) _phone.text = _service.phone;
+    if (_person.text.isEmpty) _person.text = _service.person;
+    if (widget.page.value == ItcPage.order) {
+      _printers = itcPrinterChoices(_service.machines, widget.printers());
+    }
   }
 
   void _go(ItcPage page) => widget.page.value = page;
 
-  Future<void> _save(ItcKind kind) async {
-    if (_saving) return;
+  /// Runs one thing at a time and puts what went wrong under the form.
+  Future<void> _try(Future<void> Function() work) async {
+    if (_sending) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    String? error;
+    try {
+      await work();
+    } on ItcError catch (e) {
+      error = e.message;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _error = error;
+        });
+      }
+    }
+  }
+
+  Future<void> _send(ItcKind kind) async {
     final text = _text.text.trim();
     final phone = _phone.text.trim();
     final isRequest = kind == ItcKind.request;
@@ -112,31 +166,97 @@ class _ItcClientViewState extends State<ItcClientView> {
         _printer.isEmpty &&
         _aboutPrinter.hasMatch(text)) {
       error = 'Διαλέξτε για ποιον εκτυπωτή είναι.';
-    } else if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
+    } else if (!_phoneOk(phone)) {
       error = 'Γράψτε ένα τηλέφωνο με 10 ψηφία.';
     }
     if (error != null) {
       setState(() => _error = error);
       return;
     }
-    _saving = true;
-    try {
-      await widget.store.add(ItcRequest(
+    await _try(() async {
+      await _service.send(
+        uid: _uid,
         kind: kind,
         program: isRequest ? _program : '',
-        printer: isRequest ? '' : _printer,
+        machine: isRequest ? '' : _printer,
         text: text,
         phone: phone,
-        created: DateTime.now(),
-      ));
-    } finally {
-      _saving = false;
+        person: _person.text.trim(),
+        photo: _photo,
+      );
+      if (!mounted) return;
+      _uid = ItcService.newUid();
+      _text.clear();
+      _program = '';
+      _printer = '';
+      _photo = null;
+      _go(ItcPage.list);
+    });
+  }
+
+  static bool _phoneOk(String phone) =>
+      phone.replaceAll(RegExp(r'\D'), '').length >= 10;
+
+  Future<void> _signUp() async {
+    final afm = _afm.text.replaceAll(RegExp(r'\D'), '');
+    final name = _name.text.trim();
+    final phone = _phone.text.trim();
+    final error = !itcValidAfm(afm)
+        ? 'Το ΑΦΜ δεν είναι σωστό. Ελέγξτε τα 9 ψηφία.'
+        : name.isEmpty
+            ? 'Γράψτε το όνομά σας.'
+            : !_phoneOk(phone)
+                ? 'Γράψτε ένα τηλέφωνο με 10 ψηφία.'
+                : null;
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    await _try(() async {
+      await _service.signUp(afm, name, phone);
+      if (_person.text.isEmpty) _person.text = name;
+    });
+  }
+
+  Future<void> _addPhoto(void Function(ItcPhoto) use) async {
+    final photo = await widget.pickPhoto();
+    if (photo != null && mounted) setState(() => use(photo));
+  }
+
+  Future<void> _answer(ItcTicket ticket, _Reply reply, [String? button]) async {
+    if (reply.sending) return;
+    final text = button ?? reply.text.text.trim();
+    final photo = button == null ? reply.photo : null;
+    if (text.isEmpty && photo == null) {
+      setState(() => reply.error = 'Γράψτε κάτι ή βάλτε φωτογραφία.');
+      return;
+    }
+    setState(() {
+      reply.sending = true;
+      reply.error = null;
+    });
+    String? error;
+    try {
+      // the same words again are a second try; other words are another message
+      final key = '$text|${photo?.name}';
+      if (reply.key != key) {
+        reply.key = key;
+        reply.uid = ItcService.newUid();
+      }
+      await _service.reply(ticket.id, uid: reply.uid, text: text, photo: photo);
+      reply.key = '';
+      if (button == null) {
+        reply.text.clear();
+        reply.photo = null;
+      }
+    } on ItcError catch (e) {
+      error = e.message;
     }
     if (!mounted) return;
-    _text.clear();
-    _program = '';
-    _printer = '';
-    _go(ItcPage.list);
+    setState(() {
+      reply.sending = false;
+      reply.error = error;
+    });
   }
 
   @override
@@ -160,7 +280,14 @@ class _ItcClientViewState extends State<ItcClientView> {
   }
 
   Widget _buildPage(BuildContext context) {
-    switch (widget.page.value) {
+    final page = widget.page.value;
+    // help and our phone number are there also before the sign-up
+    if (_service.state != ItcState.ready &&
+        page != ItcPage.remote &&
+        page != ItcPage.contact) {
+      return _welcome();
+    }
+    switch (page) {
       case ItcPage.home:
         return _home();
       case ItcPage.request:
@@ -182,23 +309,88 @@ class _ItcClientViewState extends State<ItcClientView> {
     }
   }
 
-  Widget _home() {
-    final waiting = widget.store.load().length;
+  Widget _top() => Row(children: [
+        Expanded(
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(height: 46, child: widget.logo))),
+        IconButton(
+          tooltip: 'Ρυθμίσεις',
+          icon: const Icon(Icons.settings_outlined, size: 20, color: _quiet),
+          onPressed: widget.onSettings,
+        ),
+      ]);
+
+  static const _foot = Text(
+    'Τηλ. $kItcPhone\n$kItcHours',
+    style: TextStyle(fontSize: 13, color: _quiet, height: 1.55),
+  );
+
+  /// Until this computer is known to us.
+  Widget _welcome() {
+    final problem = _service.problem;
+    final signUp = _service.state == ItcState.signUp;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(children: [
-          Expanded(
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: SizedBox(height: 46, child: widget.logo))),
-          IconButton(
-            tooltip: 'Ρυθμίσεις',
-            icon: const Icon(Icons.settings_outlined, size: 20, color: _quiet),
-            onPressed: widget.onSettings,
+        _top(),
+        const SizedBox(height: 10),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (signUp) ...[
+                  const _Title('Εγγραφή'),
+                  const Text('Μία φορά μόνο, για να ξέρουμε ποιος είστε.',
+                      style: TextStyle(color: _quiet, fontSize: 14)),
+                  const _Label('ΑΦΜ επιχείρησης'),
+                  _field(_afm, const Key('itc-afm'),
+                      keyboard: TextInputType.number),
+                  const _Label('Το όνομά σας'),
+                  _field(_name, const Key('itc-name')),
+                  const _Label('Τηλέφωνο'),
+                  _field(_phone, const Key('itc-phone'),
+                      keyboard: TextInputType.phone),
+                ] else if (_service.state == ItcState.waiting) ...[
+                  const _Title('Λάβαμε την εγγραφή σας'),
+                  const Text(
+                      'Μόλις την εγκρίνουμε, θα ανοίξει μόνο του. Δεν '
+                      'χρειάζεται να κάνετε κάτι.',
+                      style: TextStyle(height: 1.45)),
+                ] else
+                  const Text('Σύνδεση...', style: TextStyle(color: _quiet)),
+                if ((_error ?? problem) != null) _Problem(_error ?? problem!),
+              ],
+            ),
           ),
-        ]),
-        const SizedBox(height: 14),
+        ),
+        if (signUp) ...[
+          const SizedBox(height: 10),
+          _sendButton('Εγγραφή', _signUp),
+        ],
+        const SizedBox(height: 10),
+        _RowButton(
+            icon: Icons.desktop_windows_outlined,
+            label: 'Απομακρυσμένη βοήθεια',
+            onTap: () => _go(ItcPage.remote)),
+        const SizedBox(height: 8),
+        _foot,
+      ],
+    );
+  }
+
+  Widget _home() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _top(),
+        const SizedBox(height: 8),
+        Text(_service.customer,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, color: _quiet)),
+        const SizedBox(height: 4),
         const Text('Πώς μπορούμε να βοηθήσουμε;',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         const SizedBox(height: 14),
@@ -224,8 +416,8 @@ class _ItcClientViewState extends State<ItcClientView> {
         const SizedBox(height: 12),
         _RowButton(
             icon: Icons.list_alt_outlined,
-            label: 'Τα αιτήματά μου',
-            count: waiting,
+            label: _service.answered ? 'Σας απαντήσαμε' : 'Τα αιτήματά μου',
+            count: _service.open,
             onTap: () => _go(ItcPage.list)),
         const Spacer(),
         if (widget.onInstall != null)
@@ -234,14 +426,13 @@ class _ItcClientViewState extends State<ItcClientView> {
             child: TextButton.icon(
               onPressed: widget.onInstall,
               icon: const Icon(Icons.download_outlined, size: 18),
-              label: const Text('Εγκατάσταση σε αυτόν τον υπολογιστή'),
+              label: Text(widget.updates
+                  ? 'Ενημέρωση της εγκατάστασης'
+                  : 'Εγκατάσταση σε αυτόν τον υπολογιστή'),
             ),
           ),
         const Divider(color: _line),
-        const Text(
-          'Δοκιμαστική έκδοση\nΤηλ. $kItcPhone\n$kItcHours',
-          style: TextStyle(fontSize: 13, color: _quiet, height: 1.55),
-        ),
+        _foot,
       ],
     );
   }
@@ -256,8 +447,15 @@ class _ItcClientViewState extends State<ItcClientView> {
           _choices(_programs, _program, (p) => _program = p),
         ] else if (_printers.isNotEmpty) ...[
           const _Label('Αν είναι για εκτυπωτή, για ποιον;'),
-          _choices([..._printers, kItcNotSure], _printer,
-              (p) => _printer = p == _printer ? '' : p),
+          _choices([
+            for (final p in _printers) p.name,
+            kItcNotSure
+          ], _printerName(), (name) {
+            final ref = name == kItcNotSure
+                ? '?'
+                : _printers.firstWhere((p) => p.name == name).ref;
+            _printer = _printer == ref ? '' : ref;
+          }),
         ],
         _Label(isRequest ? 'Τι συμβαίνει;' : 'Τι χρειάζεστε;'),
         _field(_text, const Key('itc-text'),
@@ -268,27 +466,59 @@ class _ItcClientViewState extends State<ItcClientView> {
         const _Label('Τηλέφωνο για να σας πάρουμε'),
         _field(_phone, const Key('itc-phone'),
             keyboard: TextInputType.phone),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(_error!,
-                style: const TextStyle(color: Color(0xFFFF8A8E), fontSize: 14)),
-          ),
+        const _Label('Ποιον να ζητήσουμε; (προαιρετικό)'),
+        _field(_person, const Key('itc-person')),
+        _photoButton(_photo, () => _addPhoto((p) => _photo = p),
+            () => setState(() => _photo = null)),
+        if (_error != null) _Problem(_error!),
       ],
-      bottom: FilledButton(
+      bottom: _sendButton('Αποστολή', () => _send(kind)),
+    );
+  }
+
+  String _printerName() => _printer == '?'
+      ? kItcNotSure
+      : _printers
+          .firstWhere((p) => p.ref == _printer,
+              orElse: () => const ItcMachine('', ''))
+          .name;
+
+  Widget _sendButton(String label, VoidCallback onPressed) => FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: _red,
           foregroundColor: Colors.white,
+          disabledBackgroundColor: const Color(0xFF7A1418),
+          disabledForegroundColor: Colors.white,
           minimumSize: const Size.fromHeight(48),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
-        onPressed: () => _save(kind),
-        child: const Text('Αποθήκευση',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-      ),
-    );
-  }
+        onPressed: _sending ? null : onPressed,
+        child: Text(_sending ? 'Στέλνεται...' : label,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      );
+
+  Widget _photoButton(
+          ItcPhoto? photo, VoidCallback onAdd, VoidCallback onRemove) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(children: [
+          Flexible(
+            child: TextButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.image_outlined, size: 18),
+              label: Text(photo?.name ?? 'Προσθήκη φωτογραφίας',
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+          if (photo != null)
+            IconButton(
+              tooltip: 'Χωρίς φωτογραφία',
+              icon: const Icon(Icons.close, size: 18, color: _quiet),
+              onPressed: onRemove,
+            ),
+        ]),
+      );
 
   Widget _choices(
           List<String> options, String chosen, void Function(String) choose) =>
@@ -338,23 +568,109 @@ class _ItcClientViewState extends State<ItcClientView> {
     );
   }
 
-  Widget _list() {
-    final items = widget.store.load();
-    return _sub('Τα αιτήματά μου', [
-      if (items.isEmpty)
-        const Text('Δεν έχετε γράψει κάτι ακόμα.',
-            style: TextStyle(color: _quiet))
-      else ...[
-        const Text(
-          'Δοκιμαστική έκδοση: μένουν σε αυτόν τον υπολογιστή και δεν '
-          'στέλνονται ακόμα. Για κάτι επείγον πάρτε μας στο $kItcPhone.',
-          style: TextStyle(color: Color(0xFFFFC46B), fontSize: 13, height: 1.4),
+  Widget _list() => _sub('Τα αιτήματά μου', [
+        if (_service.problem != null) _Problem(_service.problem!),
+        if (_service.tickets.isEmpty)
+          const Text('Δεν έχετε στείλει κάτι ακόμα.',
+              style: TextStyle(color: _quiet)),
+        for (final t in _service.tickets) _ticket(t),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text(
+            'Απαντάμε στο ωράριο 09:00-17:00. Για κάτι επείγον πάρτε μας στο '
+            '$kItcPhone.',
+            style: TextStyle(color: _quiet, fontSize: 13, height: 1.4),
+          ),
         ),
-        const SizedBox(height: 12),
-        for (final r in items) _RequestCard(request: r),
-      ],
-    ]);
+      ]);
+
+  Widget _ticket(ItcTicket t) {
+    final reply = _replies.putIfAbsent(t.id, _Reply.new);
+    return Container(
+      key: ValueKey(t.id),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: t.answered ? _red : _line),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+            [
+              t.kind == ItcKind.order ? 'Παραγγελία' : 'Αίτημα',
+              if (t.program.isNotEmpty) t.program,
+              if (t.machine.isNotEmpty) t.machine,
+            ].join(' · '),
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        SelectableText(t.photo ? '${t.text}\n(με φωτογραφία)' : t.text),
+        for (final m in t.messages) _message(m),
+        if (t.answered && t.messages.last.options.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final o in t.messages.last.options)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: _ink,
+                      side: const BorderSide(color: _red)),
+                  onPressed: reply.sending ? null : () => _answer(t, reply, o),
+                  child: Text(o),
+                ),
+            ]),
+          ),
+        if (!t.closed) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+                child: _field(reply.text, Key('itc-reply-${t.id}'),
+                    hint: t.answered ? 'Η απάντησή σας' : 'Ξεχάσατε κάτι;')),
+            IconButton(
+              tooltip: 'Αποστολή',
+              icon: Icon(reply.sending ? Icons.hourglass_empty : Icons.send,
+                  size: 20, color: _red),
+              onPressed: reply.sending ? null : () => _answer(t, reply),
+            ),
+          ]),
+          _photoButton(reply.photo, () => _addPhoto((p) => reply.photo = p),
+              () => setState(() => reply.photo = null)),
+        ],
+        if (reply.error != null) _Problem(reply.error!),
+        const SizedBox(height: 6),
+        Text(
+          [
+            t.number,
+            itcWhen(t.created),
+            t.closed
+                ? 'Έκλεισε'
+                : t.answered
+                    ? 'Περιμένουμε απάντησή σας'
+                    : 'Το λάβαμε',
+          ].join(' · '),
+          style: const TextStyle(color: _quiet, fontSize: 12),
+        ),
+      ]),
+    );
   }
+
+  Widget _message(ItcMessage m) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(left: 10),
+        decoration: BoxDecoration(
+            border: Border(
+                left: BorderSide(color: m.ours ? _red : _line, width: 2))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(m.ours ? 'I.T. Center' : 'Εσείς',
+              style: const TextStyle(color: _quiet, fontSize: 12)),
+          SelectableText([
+            if (m.text.isNotEmpty) m.text,
+            if (m.photo) '(φωτογραφία)'
+          ].join('\n')),
+        ]),
+      );
 
   Widget _remote(BuildContext context) => _sub('Απομακρυσμένη βοήθεια', [
         const Text(
@@ -521,43 +837,50 @@ class _RowButton extends StatelessWidget {
       );
 }
 
-class _RequestCard extends StatelessWidget {
-  final ItcRequest request;
-  const _RequestCard({required this.request});
+class _Title extends StatelessWidget {
+  final String text;
+  const _Title(this.text);
 
   @override
-  Widget build(BuildContext context) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final d = request.created;
-    final title = request.kind == ItcKind.order
-        ? [
-            'Παραγγελία',
-            if (request.printer.isNotEmpty)
-              request.printer == kItcNotSure
-                  ? 'ο εκτυπωτής δεν είναι σίγουρος'
-                  : request.printer
-          ].join(' · ')
-        : 'Αίτημα · ${request.program}';
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: _line),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        Text(request.text, maxLines: 4, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 6),
-        Text(
-          '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}'
-          ' · Δεν έχει σταλεί',
-          style: const TextStyle(color: _quiet, fontSize: 12),
-        ),
-      ]),
-    );
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(text,
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
+      );
+}
+
+class _Problem extends StatelessWidget {
+  final String text;
+  const _Problem(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(text,
+            style: const TextStyle(color: Color(0xFFFF8A8E), fontSize: 14)),
+      );
+}
+
+/// What the customer is writing under one of his requests.
+class _Reply {
+  final text = TextEditingController();
+  ItcPhoto? photo;
+  String? error;
+  bool sending = false;
+  String key = '';
+  String uid = '';
+}
+
+String itcWhen(DateTime d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
+}
+
+bool itcValidAfm(String afm) {
+  if (!RegExp(r'^\d{9}$').hasMatch(afm) || afm == '000000000') return false;
+  var sum = 0;
+  for (var i = 0; i < 8; i++) {
+    sum += int.parse(afm[i]) << (8 - i);
   }
+  return sum % 11 % 10 == int.parse(afm[8]);
 }

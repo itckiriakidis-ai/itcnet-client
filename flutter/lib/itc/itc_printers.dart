@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'itc_service.dart';
+
 final _virtual = RegExp(
     r'pdf|xps|onenote|fax|snagit|document writer|microsoft software printer'
     r'|anydesk|teamviewer|rustdesk|itc-net|redirected|easy print',
@@ -41,4 +43,23 @@ List<String> itcPrinterModels(String json) {
     if (model.isNotEmpty) models.putIfAbsent(model.toLowerCase(), () => model);
   }
   return models.values.toList()..sort();
+}
+
+/// The customer's machines as we have them, then the printers of this computer we do not
+/// have yet. Those go by their name. A model the customer has twice comes out once.
+List<ItcMachine> itcPrinterChoices(List<ItcMachine> ours, List<String> here) {
+  String bare(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  final choices = <String, ItcMachine>{};
+  for (final m in ours) {
+    choices.putIfAbsent(m.name, () => m);
+  }
+  final known = choices.keys.map(bare).where((k) => k.isNotEmpty).toList();
+  for (final name in here) {
+    final b = bare(name);
+    if (b.isNotEmpty && known.any((k) => k.contains(b) || b.contains(k))) {
+      continue;
+    }
+    choices.putIfAbsent(name, () => ItcMachine(name, name));
+  }
+  return choices.values.toList();
 }

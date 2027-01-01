@@ -5,9 +5,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/itc/itc_client_view.dart';
+import 'package:flutter_hbb/itc/itc_photo.dart';
 import 'package:flutter_hbb/itc/itc_printers.dart';
-import 'package:flutter_hbb/itc/itc_requests.dart';
+import 'package:flutter_hbb/itc/itc_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 
 Future<void> _loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
@@ -26,11 +30,82 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// Answers like the plugin on our site.
+class _Site {
+  final sent = <http.BaseRequest>[];
+  final bodies = <String>[];
+  String device = 'ready';
+  bool down = false;
+  List<Map<String, dynamic>> tickets = [];
+
+  static Map<String, dynamic> ticket(int id, String kind, String text,
+          {List<Map<String, dynamic>> messages = const [],
+          String machine = '',
+          bool closed = false}) =>
+      {
+        'id': id,
+        'uid': 'u$id',
+        'number': 'NET-${'$id'.padLeft(6, '0')}',
+        'kind': kind,
+        'program': kind == 'request' ? 'SoftOne' : '',
+        'machine': machine,
+        'text': text,
+        'photo': false,
+        'closed': closed,
+        'created': '2027-01-01T10:00:00+00:00',
+        'messages': messages,
+      };
+
+  http.Response _json(Object data, [int status = 200]) => http.Response.bytes(
+      utf8.encode(jsonEncode(data)), status,
+      headers: {'content-type': 'application/json'});
+
+  Future<http.Response> answer(http.Request r) async {
+    sent.add(r);
+    bodies.add(utf8.decode(r.bodyBytes, allowMalformed: true));
+    if (down) return http.Response('<html>', 502);
+    final path = r.url.path.split('/itc/v1').last;
+    if (path == '/register') return _json({'waiting': true, 'token': 't'}, 201);
+    if (device == 'waiting') {
+      return _json({'code': 'itc_waiting', 'message': 'x'}, 403);
+    }
+    if (device == 'unknown') {
+      return _json({'code': 'itc_device', 'message': 'x'}, 401);
+    }
+    if (path == '/me') {
+      return _json({
+        'customer': 'ΔΟΚΙΜΑΣΤΙΚΗ ΕΠΙΧΕΙΡΗΣΗ Ε.Ε.',
+        'person': 'Μαρία',
+        'phone': '2384000000',
+        'machines': [
+          {'ref': '1401-6', 'name': 'Brother DCP-L5500DN', 'serial': ''}
+        ],
+      });
+    }
+    if (path == '/tickets' && r.method == 'GET') return _json(tickets);
+    if (path == '/tickets') {
+      final order = bodies.last.contains('order');
+      final t = ticket(9, order ? 'order' : 'request',
+          order ? '2 τόνερ' : 'Δεν τυπώνει το τιμολόγιο.');
+      tickets = [t, ...tickets];
+      return _json(t, 201);
+    }
+    final id = int.parse(path.split('/')[2]);
+    final t = tickets.firstWhere((t) => t['id'] == id);
+    t['messages'] = [
+      ...t['messages'] as List,
+      {'id': 99, 'from': 'customer', 'text': 'Μόνο μαύρα', 'photo': false, 'options': []}
+    ];
+    return _json(t, 201);
+  }
+}
+
 void main() {
-  late String saved;
+  late String token;
   late ui.Image logo;
   late ValueNotifier<ItcPage> page;
-  late ItcRequestStore store;
+  late _Site site;
+  late ItcService service;
 
   setUpAll(() async {
     await _loadFonts();
@@ -39,13 +114,19 @@ void main() {
         File('assets/logo_dark.png').readAsBytesSync());
   });
   setUp(() {
-    saved = '';
+    token = 'secret';
     page = ValueNotifier(ItcPage.home);
-    store = ItcRequestStore(
-        read: () => saved, write: (value) async => saved = value);
+    site = _Site();
+    service = ItcService(
+      client: MockClient(site.answer),
+      readToken: () => token,
+      writeToken: (value) => token = value,
+      itcId: () => '123 456 789',
+      computer: 'TAMEIO-1',
+    );
   });
 
-  Future<void> pump(WidgetTester tester, {String id = '123 456 789'}) async {
+  Future<void> pump(WidgetTester tester, {bool install = false}) async {
     tester.view.physicalSize = const Size(400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -53,15 +134,18 @@ void main() {
       debugShowCheckedModeBanner: false,
       home: ItcClientView(
         page: page,
-        store: store,
-        printers: () => ['Brother DCP-L5500DN', 'Lexmark CS310'],
+        service: service,
+        pickPhoto: () async => ItcPhoto('label.jpg', Uint8List(3)),
+        printers: () => ['Brother DCP-L5500DN series', 'Lexmark CS310'],
         logo: RawImage(image: logo),
-        idBuilder: (context, build) => build(id),
+        idBuilder: (context, build) => build('123 456 789'),
         onCopyId: () {},
         onSettings: () {},
-        onInstall: () {},
+        onInstall: install ? () {} : null,
       ),
     ));
+    await service.tick();
+    await tester.pumpAndSettle();
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -71,8 +155,21 @@ void main() {
         find.byType(ItcClientView), matchesGoldenFile('shots/$name.png'));
   }
 
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label).last);
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> write(WidgetTester tester, String key, String text) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.enterText(find.byKey(Key(key)), text);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('home leads to every page and back', (tester) async {
-    await pump(tester);
+    await pump(tester, install: true);
+    expect(service.state, ItcState.ready);
     await shot(tester, '1-home');
     for (final label in [
       'Νέο αίτημα',
@@ -80,70 +177,143 @@ void main() {
       'Απομακρυσμένη βοήθεια',
       'Τα αιτήματά μου'
     ]) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
+      await press(tester, label);
       expect(page.value, isNot(ItcPage.home), reason: label);
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
       expect(page.value, ItcPage.home);
     }
+    expect(site.sent.first.headers['X-ITC-Device'], 'secret');
+    expect(site.sent.first.headers['X-ITC-Id'], '123456789');
   });
 
-  testWidgets('a request is checked, kept, and shown as not sent',
+  testWidgets('a new computer signs up, waits and opens by itself',
+      (tester) async {
+    token = '';
+    await pump(tester);
+    expect(service.state, ItcState.starting);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(service.state, ItcState.signUp);
+    await write(tester, 'itc-afm', '123456789');
+    await write(tester, 'itc-name', 'Μαρία');
+    await write(tester, 'itc-phone', '2384000000');
+    await press(tester, 'Εγγραφή');
+    expect(find.textContaining('Το ΑΦΜ δεν είναι σωστό'), findsOneWidget);
+    expect(site.sent, isEmpty);
+    await write(tester, 'itc-afm', '094014201');
+    await shot(tester, '6-signup');
+    site.device = 'waiting';
+    await press(tester, 'Εγγραφή');
+    expect(site.bodies.single, contains('TAMEIO-1'));
+    expect(token, 't');
+    expect(service.state, ItcState.waiting);
+    await shot(tester, '7-waiting');
+    await service.tick();
+    expect(service.state, ItcState.waiting);
+    site.device = 'ready';
+    await service.tick();
+    await tester.pumpAndSettle();
+    expect(find.text('Πώς μπορούμε να βοηθήσουμε;'), findsOneWidget);
+  });
+
+  testWidgets('a computer we cut off signs up again', (tester) async {
+    site.device = 'unknown';
+    await pump(tester);
+    expect(service.state, ItcState.signUp);
+    expect(token, '');
+  });
+
+  testWidgets('no line to our site does not lose the sign-up', (tester) async {
+    site.down = true;
+    await pump(tester);
+    expect(service.state, ItcState.starting);
+    expect(token, 'secret');
+    site.down = false;
+    await service.tick();
+    expect(service.state, ItcState.ready);
+  });
+
+  testWidgets('a request is checked and sent, once also when tried twice',
       (tester) async {
     await pump(tester);
     page.value = ItcPage.request;
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
+    await press(tester, 'Αποστολή');
     expect(find.text('Διαλέξτε για ποιο πρόγραμμα είναι.'), findsOneWidget);
-    expect(store.load(), isEmpty);
-
-    await tester.tap(find.text('SoftOne'));
-    await tester.enterText(
-        find.byKey(const Key('itc-text')), 'Δεν τυπώνει το τιμολόγιο.');
-    await tester.enterText(find.byKey(const Key('itc-phone')), '123');
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
+    await press(tester, 'SoftOne');
+    await write(tester, 'itc-text', 'Δεν τυπώνει το τιμολόγιο.');
+    await write(tester, 'itc-phone', '123');
+    await press(tester, 'Αποστολή');
     expect(find.text('Γράψτε ένα τηλέφωνο με 10 ψηφία.'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('itc-phone')), '6900000000');
-    await tester.pumpAndSettle();
-    expect(find.text('Γράψτε ένα τηλέφωνο με 10 ψηφία.'), findsNothing);
+    await write(tester, 'itc-phone', '6900000000');
+    await press(tester, 'Προσθήκη φωτογραφίας');
+    expect(find.text('label.jpg'), findsOneWidget);
     await shot(tester, '2-request');
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
+
+    String uid() =>
+        RegExp(r'name="uid"\s+(\S+)').firstMatch(site.bodies.last)!.group(1)!;
+    site.down = true;
+    await press(tester, 'Αποστολή');
+    expect(page.value, ItcPage.request);
+    final first = uid();
+    site.down = false;
+    await press(tester, 'Αποστολή');
     expect(page.value, ItcPage.list);
-    expect(store.load().single.program, 'SoftOne');
-    expect(store.load().single.kind, ItcKind.request);
-    expect(find.textContaining('Δεν έχει σταλεί'), findsOneWidget);
+    final posts = site.sent.where((r) => r.method == 'POST').length;
+    expect(posts, 2);
+    expect(
+        site.bodies.where((b) => b.contains(first)).length, 2);
+    expect(service.tickets.single.number, 'NET-000009');
+    expect(find.textContaining('Το λάβαμε'), findsOneWidget);
   });
 
-  testWidgets('an order needs no program', (tester) async {
+  testWidgets('an order goes with our machine or the printer here',
+      (tester) async {
     await pump(tester);
     page.value = ItcPage.order;
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const Key('itc-text')), '2 τόνερ');
-    await tester.enterText(find.byKey(const Key('itc-phone')), '2384000000');
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
+    expect(find.text('Brother DCP-L5500DN'), findsOneWidget);
+    expect(find.text('Lexmark CS310'), findsOneWidget);
+    await write(tester, 'itc-text', '2 τόνερ');
+    await press(tester, 'Αποστολή');
     expect(find.text('Διαλέξτε για ποιον εκτυπωτή είναι.'), findsOneWidget);
-    expect(store.load(), isEmpty);
-
-    await tester.ensureVisible(find.text('Brother DCP-L5500DN'));
-    await tester.tap(find.text('Brother DCP-L5500DN'));
-    await tester.pumpAndSettle();
+    await press(tester, 'Brother DCP-L5500DN');
     await shot(tester, '3-order');
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
-    expect(store.load().single.kind, ItcKind.order);
-    expect(store.load().single.printer, 'Brother DCP-L5500DN');
-    await shot(tester, '4-list');
+    await press(tester, 'Αποστολή');
+    final body = site.bodies.firstWhere((b) => b.contains('name="machine"'));
+    expect(body, contains('1401-6'));
   });
 
-  testWidgets('the number shows only on the remote help page', (tester) async {
+  testWidgets('our answer shows with its buttons and is answered',
+      (tester) async {
+    site.tickets = [
+      _Site.ticket(2, 'order', '2 τόνερ', machine: 'Brother DCP-L5500DN',
+          messages: [
+            {
+              'id': 5,
+              'from': 'support',
+              'text': 'Μαύρα ή και χρώμα;',
+              'photo': false,
+              'options': ['Μόνο μαύρα', 'Και χρώμα']
+            }
+          ]),
+      _Site.ticket(1, 'request', 'Δεν άνοιγε το πρόγραμμα.', closed: true),
+    ];
+    await pump(tester);
+    expect(find.text('Σας απαντήσαμε'), findsOneWidget);
+    page.value = ItcPage.list;
+    await tester.pumpAndSettle();
+    await shot(tester, '4-list');
+    await press(tester, 'Και χρώμα');
+    expect(site.bodies.any((b) => b.contains('Και χρώμα')), isTrue);
+    expect(find.text('Μόνο μαύρα'), findsOneWidget); // now it is his message
+    expect(service.answered, isFalse);
+  });
+
+  testWidgets('the number shows only on the remote help page, also unsigned',
+      (tester) async {
+    site.device = 'unknown';
     await pump(tester);
     expect(find.text('123 456 789'), findsNothing);
     page.value = ItcPage.remote;
@@ -152,15 +322,17 @@ void main() {
     await shot(tester, '5-remote');
   });
 
-  testWidgets('an order for something else needs no printer', (tester) async {
-    await pump(tester);
-    page.value = ItcPage.order;
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('itc-text')), 'Ένα laptop');
-    await tester.enterText(find.byKey(const Key('itc-phone')), '2384000000');
-    await tester.tap(find.text('Αποθήκευση'));
-    await tester.pumpAndSettle();
-    expect(store.load().single.printer, '');
+  test('ΑΦΜ', () {
+    expect(itcValidAfm('094014201'), isTrue);
+    expect(itcValidAfm('094014202'), isFalse);
+    expect(itcValidAfm('000000000'), isFalse);
+  });
+
+  test('a photo gets smaller and something else stays as it is', () async {
+    final big = img.encodeJpg(img.Image(width: 3000, height: 2000));
+    final small = img.decodeImage(await itcShrink(big))!;
+    expect([small.width, small.height], [1600, 1067]);
+    expect(await itcShrink(Uint8List.fromList([1, 2, 3])), [1, 2, 3]);
   });
 
   test('printers come out once, by model, without the virtual ones', () {
@@ -183,14 +355,5 @@ void main() {
         ['Brother DCP-L5500DN', 'HP LaserJet M404', 'Lexmark CS310']);
     expect(itcPrinterModels(''), isEmpty);
     expect(itcPrinterModels('{}'), isEmpty);
-  });
-
-  test('an unreadable store counts as empty', () {
-    saved = 'not json';
-    expect(store.load(), isEmpty);
-    saved = '{"a":1}';
-    expect(store.load(), isEmpty);
-    saved = '[1,{"text":"x"}]';
-    expect(store.load(), isEmpty);
   });
 }
