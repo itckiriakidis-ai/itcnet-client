@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'itc_printers.dart';
@@ -17,11 +19,20 @@ const _programs = [
   'GO Retail',
   'Prosvasis GO',
   'Εργάνη',
-  'Εκτυπωτής',
+  _printerProgram,
   'Κάτι άλλο'
 ];
 
+const _printerProgram = 'Εκτυπωτής';
 const kItcNotSure = 'Δεν είμαι σίγουρος';
+
+/// Toner of laser printers; we do not sell ink.
+const _toners = {
+  'Μαύρο': Color(0xFF000000),
+  'Κυανό': Color(0xFF00AEEF),
+  'Ματζέντα': Color(0xFFEC008C),
+  'Κίτρινο': Color(0xFFFFD800),
+};
 final _aboutPrinter =
     RegExp('toner|τ[οό]νερ|μελ[αά]ν|drum', caseSensitive: false);
 
@@ -78,6 +89,7 @@ class _ItcClientViewState extends State<ItcClientView> {
   final _replies = <int, _Reply>{};
   String _program = '';
   String _printer = '';
+  final _colours = <String>{};
   List<ItcMachine> _printers = [];
   ItcPhoto? _photo;
   String? _error;
@@ -132,7 +144,8 @@ class _ItcClientViewState extends State<ItcClientView> {
   void _prepare() {
     if (_phone.text.isEmpty) _phone.text = _service.phone;
     if (_person.text.isEmpty) _person.text = _service.person;
-    if (widget.page.value == ItcPage.order) {
+    final page = widget.page.value;
+    if (page == ItcPage.order || page == ItcPage.request) {
       _printers = itcPrinterChoices(_service.machines, widget.printers());
     }
   }
@@ -162,16 +175,21 @@ class _ItcClientViewState extends State<ItcClientView> {
   }
 
   Future<void> _send(ItcKind kind) async {
-    final text = _text.text.trim();
     final phone = _phone.text.trim();
     final isRequest = kind == ItcKind.request;
+    final colours =
+        isRequest ? '' : _toners.keys.where(_colours.contains).join(', ');
+    final text = [
+      if (colours.isNotEmpty) 'Τόνερ: $colours',
+      if (_text.text.trim().isNotEmpty) _text.text.trim(),
+    ].join('\n');
     String? error;
     if (isRequest && _program.isEmpty) {
       error = 'Διαλέξτε για ποιο πρόγραμμα είναι.';
     } else if (text.isEmpty) {
       error = isRequest
           ? 'Γράψτε μας με λίγα λόγια τι συμβαίνει.'
-          : 'Γράψτε μας τι χρειάζεστε.';
+          : 'Διαλέξτε χρώμα τόνερ ή γράψτε μας τι χρειάζεστε.';
     } else if (!isRequest &&
         _printers.isNotEmpty &&
         _printer.isEmpty &&
@@ -189,7 +207,7 @@ class _ItcClientViewState extends State<ItcClientView> {
         uid: _uid,
         kind: kind,
         program: isRequest ? _program : '',
-        machine: isRequest ? '' : _printer,
+        machine: _aboutPrinters(kind) ? _printer : '',
         text: text,
         phone: phone,
         person: _person.text.trim(),
@@ -200,10 +218,14 @@ class _ItcClientViewState extends State<ItcClientView> {
       _text.clear();
       _program = '';
       _printer = '';
+      _colours.clear();
       _photo = null;
       _go(ItcPage.list);
     });
   }
+
+  bool _aboutPrinters(ItcKind kind) =>
+      kind == ItcKind.order || _program == _printerProgram;
 
   static final _emailForm = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -487,25 +509,36 @@ class _ItcClientViewState extends State<ItcClientView> {
       [
         if (isRequest) ...[
           const _Label('Για ποιο πρόγραμμα;'),
-          _choices(_programs, _program, (p) => _program = p),
-        ] else if (_printers.isNotEmpty) ...[
-          const _Label('Αν είναι για εκτυπωτή, για ποιον;'),
+          _choices(_programs, {_program}, (p) => _program = p),
+        ],
+        if (_aboutPrinters(kind) && _printers.isNotEmpty) ...[
+          _Label(isRequest
+              ? 'Ποιος εκτυπωτής;'
+              : 'Αν είναι για εκτυπωτή, για ποιον;'),
           _choices([
             for (final p in _printers) p.name,
             kItcNotSure
-          ], _printerName(), (name) {
+          ], {
+            _printerName()
+          }, (name) {
             final ref = name == kItcNotSure
                 ? '?'
                 : _printers.firstWhere((p) => p.name == name).ref;
             _printer = _printer == ref ? '' : ref;
           }),
         ],
+        if (!isRequest) ...[
+          const _Label('Αν είναι τόνερ, ποια χρώματα; (ένα ή περισσότερα)'),
+          _choices(_toners.keys.toList(), _colours, (c) {
+            if (!_colours.remove(c)) _colours.add(c);
+          }, dots: _toners),
+        ],
         _Label(isRequest ? 'Τι συμβαίνει;' : 'Τι χρειάζεστε;'),
         _field(_text, const Key('itc-text'),
             lines: 5,
             hint: isRequest
                 ? 'π.χ. Δεν τυπώνει το τιμολόγιο'
-                : 'π.χ. 2 toner'),
+                : 'π.χ. 2 από κάθε χρώμα, ή ένα ποντίκι'),
         const _Label('Τηλέφωνο για να σας πάρουμε'),
         _field(_phone, const Key('itc-phone'),
             keyboard: TextInputType.phone),
@@ -564,17 +597,26 @@ class _ItcClientViewState extends State<ItcClientView> {
       );
 
   Widget _choices(
-          List<String> options, String chosen, void Function(String) choose) =>
+          List<String> options, Set<String> chosen, void Function(String) choose,
+          {Map<String, Color> dots = const {}}) =>
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final o in options)
           ChoiceChip(
+            avatar: dots[o] == null
+                ? null
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                        color: dots[o],
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _quiet)),
+                    child: const SizedBox.square(dimension: 16)),
             label: Text(o),
-            selected: chosen == o,
+            selected: chosen.contains(o),
             showCheckmark: false,
             backgroundColor: _card,
             selectedColor: const Color(0xFF3A1B1F),
             labelStyle: const TextStyle(color: _ink, fontSize: 14),
-            side: BorderSide(color: chosen == o ? _red : _line),
+            side: BorderSide(color: chosen.contains(o) ? _red : _line),
             shape: const StadiumBorder(),
             onSelected: (_) => setState(() {
               choose(o);
@@ -648,8 +690,9 @@ class _ItcClientViewState extends State<ItcClientView> {
             ].join(' · '),
             style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
-        SelectableText(t.photo ? '${t.text}\n(με φωτογραφία)' : t.text),
-        for (final m in t.messages) _message(m),
+        SelectableText(t.text),
+        if (t.photo) _photoLink(t),
+        for (final m in t.messages) _message(t, m),
         if (t.answered && t.messages.last.options.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -698,7 +741,16 @@ class _ItcClientViewState extends State<ItcClientView> {
     );
   }
 
-  Widget _message(ItcMessage m) => Container(
+  Widget _photoLink(ItcTicket t, [ItcMessage? m]) => TextButton.icon(
+        onPressed: () => showDialog<void>(
+          context: context,
+          builder: (_) => _PhotoView(_service.photo(t.id, m?.id)),
+        ),
+        icon: const Icon(Icons.image_outlined, size: 18),
+        label: const Text('Άνοιγμα φωτογραφίας'),
+      );
+
+  Widget _message(ItcTicket t, ItcMessage m) => Container(
         width: double.infinity,
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.only(left: 10),
@@ -708,10 +760,8 @@ class _ItcClientViewState extends State<ItcClientView> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(m.ours ? 'I.T. Center' : 'Εσείς',
               style: const TextStyle(color: _quiet, fontSize: 12)),
-          SelectableText([
-            if (m.text.isNotEmpty) m.text,
-            if (m.photo) '(φωτογραφία)'
-          ].join('\n')),
+          if (m.text.isNotEmpty) SelectableText(m.text),
+          if (m.photo) _photoLink(t, m),
         ]),
       );
 
@@ -773,6 +823,56 @@ class _ItcClientViewState extends State<ItcClientView> {
           ),
           if (bottom != null) ...[const SizedBox(height: 10), bottom],
         ],
+      );
+}
+
+/// A photo of the customer over the whole window, with zoom.
+class _PhotoView extends StatelessWidget {
+  final Future<Uint8List> photo;
+  const _PhotoView(this.photo);
+
+  @override
+  Widget build(BuildContext context) => Dialog.fullscreen(
+        backgroundColor: _bg,
+        child: Stack(children: [
+          Positioned.fill(
+            child: FutureBuilder<Uint8List>(
+              future: photo,
+              builder: (context, answer) {
+                final error = answer.error;
+                if (error != null) {
+                  return Center(
+                      child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: _Problem(error is ItcError
+                              ? error.message
+                              : 'Η φωτογραφία δεν άνοιξε.')));
+                }
+                final bytes = answer.data;
+                if (bytes == null) {
+                  return const Center(
+                      child:
+                          Text('Ανοίγει...', style: TextStyle(color: _quiet)));
+                }
+                return InteractiveViewer(
+                  maxScale: 6,
+                  child: Image.memory(bytes, fit: BoxFit.contain),
+                );
+              },
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton.filled(
+              style: IconButton.styleFrom(
+                  backgroundColor: _card, foregroundColor: _ink),
+              tooltip: 'Κλείσιμο',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ]),
       );
 }
 

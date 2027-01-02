@@ -41,6 +41,7 @@ class _Site {
   static Map<String, dynamic> ticket(int id, String kind, String text,
           {List<Map<String, dynamic>> messages = const [],
           String machine = '',
+          bool photo = false,
           bool closed = false}) =>
       {
         'id': id,
@@ -50,7 +51,7 @@ class _Site {
         'program': kind == 'request' ? 'SoftOne' : '',
         'machine': machine,
         'text': text,
-        'photo': false,
+        'photo': photo,
         'closed': closed,
         'created': '2027-01-01T10:00:00+00:00',
         'messages': messages,
@@ -81,6 +82,10 @@ class _Site {
           {'ref': '1401-6', 'name': 'Brother DCP-L5500DN', 'serial': ''}
         ],
       });
+    }
+    if (path.endsWith('/photo')) {
+      return http.Response.bytes(
+          img.encodePng(img.Image(width: 8, height: 8)), 200);
     }
     if (path == '/tickets' && r.method == 'GET') return _json(tickets);
     if (path == '/tickets') {
@@ -296,6 +301,77 @@ void main() {
     await press(tester, 'Αποστολή');
     final body = site.bodies.firstWhere((b) => b.contains('name="machine"'));
     expect(body, contains('1401-6'));
+  });
+
+  testWidgets('toner colours alone make an order, one or more',
+      (tester) async {
+    await pump(tester);
+    page.value = ItcPage.order;
+    await tester.pumpAndSettle();
+    await press(tester, 'Αποστολή');
+    expect(find.textContaining('Διαλέξτε χρώμα τόνερ'), findsOneWidget);
+    await press(tester, 'Κίτρινο');
+    await press(tester, 'Ματζέντα');
+    await press(tester, 'Μαύρο');
+    await press(tester, 'Ματζέντα'); // not this one after all
+    await press(tester, 'Αποστολή');
+    expect(find.text('Διαλέξτε για ποιον εκτυπωτή είναι.'), findsOneWidget);
+    await press(tester, 'Lexmark CS310');
+    await write(tester, 'itc-text', 'από 2');
+    await tester.ensureVisible(find.text('Μαύρο'));
+    await shot(tester, '8-colours');
+    await press(tester, 'Αποστολή');
+    final body = site.bodies.firstWhere((b) => b.contains('name="machine"'));
+    expect(body, contains('Τόνερ: Μαύρο, Κίτρινο'));
+    expect(body, contains('από 2'));
+    expect(body, isNot(contains('Ματζέντα')));
+    page.value = ItcPage.order;
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .any((c) => c.selected),
+        isFalse);
+  });
+
+  testWidgets('a request about a printer says which', (tester) async {
+    await pump(tester);
+    page.value = ItcPage.request;
+    await tester.pumpAndSettle();
+    expect(find.text('Lexmark CS310'), findsNothing);
+    await press(tester, 'Εκτυπωτής');
+    await press(tester, 'Lexmark CS310');
+    await write(tester, 'itc-text', 'Μασάει το χαρτί.');
+    await shot(tester, '9-printer');
+    await press(tester, 'Αποστολή');
+    final body = site.bodies.firstWhere((b) => b.contains('name="machine"'));
+    expect(body, contains('Lexmark CS310'));
+    expect(body, isNot(contains('Τόνερ')));
+  });
+
+  testWidgets('a photo that was sent opens', (tester) async {
+    site.tickets = [
+      _Site.ticket(3, 'request', 'Δείτε.', photo: true, messages: [
+        {
+          'id': 7,
+          'from': 'customer',
+          'text': '',
+          'photo': true,
+          'options': []
+        }
+      ])
+    ];
+    await pump(tester);
+    page.value = ItcPage.list;
+    await tester.pumpAndSettle();
+    expect(find.text('Άνοιγμα φωτογραφίας'), findsNWidgets(2));
+    await press(tester, 'Άνοιγμα φωτογραφίας');
+    expect(site.sent.last.url.path, endsWith('/tickets/3/messages/7/photo'));
+    expect(site.sent.last.headers['X-ITC-Device'], 'secret');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byTooltip('Κλείσιμο'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
   });
 
   testWidgets('our answer shows with its buttons and is answered',

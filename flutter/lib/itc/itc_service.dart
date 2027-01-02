@@ -278,9 +278,20 @@ class ItcService extends ChangeNotifier {
     _changed();
   }
 
+  /// The photo of a request, or of one message in it.
+  Future<Uint8List> photo(int ticket, [int? message]) async {
+    final answer = await _ask(message == null
+        ? '/tickets/$ticket/photo'
+        : '/tickets/$ticket/messages/$message/photo');
+    if (answer.statusCode != 200) {
+      throw const ItcError('Η φωτογραφία δεν άνοιξε. Δοκιμάστε ξανά.');
+    }
+    return answer.bodyBytes;
+  }
+
   static String newUid() => const Uuid().v4();
 
-  Future<dynamic> _call(String path,
+  Future<http.Response> _ask(String path,
       {Map<String, String>? fields, ItcPhoto? photo}) async {
     final url = Uri.parse('$kItcApi$path');
     final http.BaseRequest request;
@@ -298,9 +309,8 @@ class ItcService extends ChangeNotifier {
     if (_token.isNotEmpty) request.headers['X-ITC-Device'] = _token;
     final id = itcId().replaceAll(RegExp(r'\s'), '');
     if (RegExp(r'^\d+$').hasMatch(id)) request.headers['X-ITC-Id'] = id;
-    final http.Response answer;
     try {
-      answer = await http.Response.fromStream(await client
+      return await http.Response.fromStream(await client
               .send(request)
               .timeout(Duration(seconds: photo == null ? 30 : 120)))
           .timeout(const Duration(seconds: 30));
@@ -308,6 +318,11 @@ class ItcService extends ChangeNotifier {
       throw const ItcError('Δεν υπάρχει σύνδεση με το I.T. Center. '
           'Δοκιμάστε ξανά σε λίγο.');
     }
+  }
+
+  Future<dynamic> _call(String path,
+      {Map<String, String>? fields, ItcPhoto? photo}) async {
+    final answer = await _ask(path, fields: fields, photo: photo);
     dynamic data;
     try {
       data = jsonDecode(utf8.decode(answer.bodyBytes));
