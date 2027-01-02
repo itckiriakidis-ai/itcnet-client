@@ -1,0 +1,661 @@
+A suitable version of cmake was not found (required v4.4.0).
+Downloading https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-windows-x86_64.zip -> cmake-4.4.0-windows-x86_64.zip
+Successfully downloaded cmake-4.4.0-windows-x86_64.zip
+Extracting cmake...
+Detecting compiler hash for triplet x64-windows-static...
+Compiler found: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe
+The following packages will be built and installed:
+  * amd-amf:x64-windows-static@1.4.35
+    aom:x64-windows-static@3.14.1 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\aom
+    ffmpeg[amf,core,nvcodec,qsv]:x64-windows-static@7.1.1 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\ffmpeg
+  * ffnvcodec:x64-windows-static@12.1.14.0
+    libjpeg-turbo:x64-windows-static@3.2.0
+    libvpx:x64-windows-static@1.15.2 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\libvpx
+    libyuv:x64-windows-static@1857 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\libyuv
+    mfx-dispatch:x64-windows-static@1.35.1#5 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\mfx-dispatch
+    opus:x64-windows-static@1.5.2 -- D:\a\itcnet-client\itcnet-client\./res/vcpkg\opus
+  * pkgconf:x64-windows-static@3.0.3
+  * vcpkg-cmake:x64-windows-static@2024-04-23
+  * vcpkg-cmake-config:x64-windows-static@2026-07-21
+  * vcpkg-cmake-get-vars:x64-windows-static@2025-05-29
+  * vcpkg-msbuild:x64-windows-static@2023-08-08
+  * vcpkg-pkgconfig-get-modules:x64-windows-static@2024-04-03
+  * vcpkg-tool-meson:x64-windows-static@1.9.0#10
+Additional packages (*) will be modified to complete this operation.
+%VCPKG_BINARY_SOURCES%: warning: The 'x-gha' binary caching backend has been removed. Consider using a NuGet-based binary caching provider instead, see extended documentation at https://learn.microsoft.com/vcpkg/users/binarycaching?WT.mc_id=vcpkg_inproduct_cli.
+  on expression: clear;x-gha,readwrite
+                                      ^
+Installing 1/16 vcpkg-cmake-config:x64-windows-static@2026-07-21...
+vcpkg-cmake-config:x64-windows-static@2026-07-21 package ABI: 7a01efbec7a790eeb3969881bd59c1b0b8c37dd088a14bce6467be4ae10dd6fd
+Building vcpkg-cmake-config:x64-windows-static@2026-07-21...
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows-static/share/vcpkg-cmake-config/vcpkg_cmake_config_fixup.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows-static/share/vcpkg-cmake-config/vcpkg-port-config.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-config_x64-windows-static/share/vcpkg-cmake-config/copyright
+-- Skipping post-build validation due to VCPKG_POLICY_EMPTY_PACKAGE
+Elapsed time to handle vcpkg-cmake-config:x64-windows-static: 53.4 ms
+Installing 2/16 vcpkg-cmake:x64-windows-static@2024-04-23...
+vcpkg-cmake:x64-windows-static@2024-04-23 package ABI: 47b539ce8416e34281e7cf27672b3ba4c7cdecce9b753639f464236ff99fd29c
+Building vcpkg-cmake:x64-windows-static@2024-04-23...
+-- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows-static/share/vcpkg-cmake/vcpkg_cmake_configure.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows-static/share/vcpkg-cmake/vcpkg_cmake_build.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows-static/share/vcpkg-cmake/vcpkg_cmake_install.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows-static/share/vcpkg-cmake/vcpkg-port-config.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake_x64-windows-static/share/vcpkg-cmake/copyright
+-- Performing post-build validation
+Elapsed time to handle vcpkg-cmake:x64-windows-static: 54.8 ms
+Installing 3/16 aom:x64-windows-static@3.14.1...
+aom:x64-windows-static@3.14.1 package ABI: 486b3317224894c7694fbee1de09a54bfc4d40724ec54924811fb5457a9e07e3
+Building aom:x64-windows-static@3.14.1...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\aom: info: installing overlay port from here
+Downloading nasm-3.01-win64.zip, trying https://www.nasm.us/pub/nasm/releasebuilds/3.01/win64/nasm-3.01-win64.zip
+Successfully downloaded nasm-3.01-win64.zip
+Downloading https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54221_64bit/strawberry-perl-5.42.2.1-64bit-portable.zip -> strawberry-perl-5.42.2.1-64bit-portable.zip
+Successfully downloaded strawberry-perl-5.42.2.1-64bit-portable.zip
+-- Fetching https://aomedia.googlesource.com/aom 03087864cf4bea6abb0d28f95cf7843511413d8f...
+-- Extracting source C:/vcpkg/downloads/aom-03087864cf4bea6abb0d28f95cf7843511413d8f.tar.gz
+-- Applying patch aom-uninitialized-pointer.diff
+-- Using source at C:/vcpkg/buildtrees/aom/src/3511413d8f-375192029d.clean
+-- Configuring x64-windows-static
+-- Building x64-windows-static-dbg
+-- Building x64-windows-static-rel
+-- Fixing pkgconfig file: C:/vcpkg/packages/aom_x64-windows-static/lib/pkgconfig/aom.pc
+Downloading msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst, trying https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+Successfully downloaded msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+Downloading msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/aom_x64-windows-static/debug/lib/pkgconfig/aom.pc
+CMake Warning at scripts/cmake/vcpkg_replace_string.cmake:17 (message):
+  vcpkg_replace_string made no changes.
+Call Stack (most recent call first):
+  D:/a/itcnet-client/itcnet-client/res/vcpkg/aom/portfile.cmake:62 (vcpkg_replace_string)
+  scripts/ports.cmake:209 (include)
+
+
+CMake Warning at scripts/cmake/vcpkg_replace_string.cmake:17 (message):
+  vcpkg_replace_string made no changes.
+Call Stack (most recent call first):
+  D:/a/itcnet-client/itcnet-client/res/vcpkg/aom/portfile.cmake:64 (vcpkg_replace_string)
+  scripts/ports.cmake:209 (include)
+
+
+-- Installing: C:/vcpkg/packages/aom_x64-windows-static/share/aom/copyright
+-- Fixing pkgconfig file: C:/vcpkg/packages/aom_x64-windows-static/lib/pkgconfig/aom.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/aom_x64-windows-static/debug/lib/pkgconfig/aom.pc
+-- Performing post-build validation
+Elapsed time to handle aom:x64-windows-static: 4.1 min
+Installing 4/16 mfx-dispatch:x64-windows-static@1.35.1#5...
+mfx-dispatch:x64-windows-static@1.35.1#5 package ABI: 202c7e331d6dc10646a056069710e75665b7cdb78480b20dac5fb05efe42d32b
+Building mfx-dispatch:x64-windows-static@1.35.1#5...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\mfx-dispatch: info: installing overlay port from here
+Downloading https://github.com/lu-zero/mfx_dispatch/commit/d6241243f85a0d947bdfe813006686a930edef24.patch?full_index=1 -> fix-missing-cstdint-import-d6241243f85a0d947bdfe813006686a930edef24.patch
+Successfully downloaded fix-missing-cstdint-import-d6241243f85a0d947bdfe813006686a930edef24.patch
+Downloading https://github.com/lu-zero/mfx_dispatch/archive/1.35.1.tar.gz -> lu-zero-mfx_dispatch-1.35.1.tar.gz
+Successfully downloaded lu-zero-mfx_dispatch-1.35.1.tar.gz
+-- Extracting source C:/vcpkg/downloads/lu-zero-mfx_dispatch-1.35.1.tar.gz
+-- Applying patch fix-unresolved-symbol.patch
+-- Applying patch fix-pkgconf.patch
+-- Applying patch 0003-upgrade-cmake-3.14.patch
+-- Applying patch C:/vcpkg/downloads/fix-missing-cstdint-import-d6241243f85a0d947bdfe813006686a930edef24.patch
+-- Using source at C:/vcpkg/buildtrees/mfx-dispatch/src/1.35.1-f4948ee06c.clean
+-- Configuring x64-windows-static
+-- Building x64-windows-static-dbg
+-- Building x64-windows-static-rel
+-- Fixing pkgconfig file: C:/vcpkg/packages/mfx-dispatch_x64-windows-static/lib/pkgconfig/libmfx.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/mfx-dispatch_x64-windows-static/debug/lib/pkgconfig/libmfx.pc
+-- Installing: C:/vcpkg/packages/mfx-dispatch_x64-windows-static/share/mfx-dispatch/copyright
+-- Performing post-build validation
+Elapsed time to handle mfx-dispatch:x64-windows-static: 9.5 s
+Installing 5/16 ffnvcodec:x64-windows-static@12.1.14.0...
+ffnvcodec:x64-windows-static@12.1.14.0 package ABI: 44fc99ec83bcf3848fdac270381e572d64f47ad48d609d52642f4f6cccb94f7c
+Building ffnvcodec:x64-windows-static@12.1.14.0...
+Downloading https://github.com/FFmpeg/nv-codec-headers/archive/n12.1.14.0.tar.gz -> FFmpeg-nv-codec-headers-n12.1.14.0.tar.gz
+Successfully downloaded FFmpeg-nv-codec-headers-n12.1.14.0.tar.gz
+-- Extracting source C:/vcpkg/downloads/FFmpeg-nv-codec-headers-n12.1.14.0.tar.gz
+-- Using source at C:/vcpkg/buildtrees/ffnvcodec/src/n12.1.14.0-fd4b5ee7ec.clean
+Downloading msys2-make-4.4.1-2-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/make-4.4.1-2-x86_64.pkg.tar.zst
+Successfully downloaded msys2-make-4.4.1-2-x86_64.pkg.tar.zst
+Downloading msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+Downloading msys2-bash-5.3.009-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/bash-5.3.009-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-bash-5.3.009-1-x86_64.pkg.tar.zst
+Downloading msys2-coreutils-8.32-5-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/coreutils-8.32-5-x86_64.pkg.tar.zst
+Successfully downloaded msys2-coreutils-8.32-5-x86_64.pkg.tar.zst
+Downloading msys2-file-5.46-2-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/file-5.46-2-x86_64.pkg.tar.zst
+Successfully downloaded msys2-file-5.46-2-x86_64.pkg.tar.zst
+Downloading msys2-gawk-5.3.2-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/gawk-5.3.2-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-gawk-5.3.2-1-x86_64.pkg.tar.zst
+Downloading msys2-grep-1~3.0-7-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/grep-1~3.0-7-x86_64.pkg.tar.zst
+Successfully downloaded msys2-grep-1~3.0-7-x86_64.pkg.tar.zst
+Downloading msys2-gzip-1.14-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/gzip-1.14-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-gzip-1.14-1-x86_64.pkg.tar.zst
+Downloading msys2-diffutils-3.12-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/diffutils-3.12-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-diffutils-3.12-1-x86_64.pkg.tar.zst
+-- Using cached msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+Downloading msys2-sed-4.9-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/sed-4.9-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-sed-4.9-1-x86_64.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+Downloading msys2-libintl-0.22.5-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libintl-0.22.5-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libintl-0.22.5-1-x86_64.pkg.tar.zst
+Downloading msys2-libiconv-1.18-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libiconv-1.18-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libiconv-1.18-1-x86_64.pkg.tar.zst
+Downloading msys2-gmp-6.3.0-2-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/gmp-6.3.0-2-x86_64.pkg.tar.zst
+Successfully downloaded msys2-gmp-6.3.0-2-x86_64.pkg.tar.zst
+Downloading msys2-gcc-libs-15.2.0-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/gcc-libs-15.2.0-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-gcc-libs-15.2.0-1-x86_64.pkg.tar.zst
+Downloading msys2-libbz2-1.0.8-4-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libbz2-1.0.8-4-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libbz2-1.0.8-4-x86_64.pkg.tar.zst
+Downloading msys2-liblzma-5.8.2-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/liblzma-5.8.2-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-liblzma-5.8.2-1-x86_64.pkg.tar.zst
+Downloading msys2-libzstd-1.5.7-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libzstd-1.5.7-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libzstd-1.5.7-1-x86_64.pkg.tar.zst
+Downloading msys2-zlib-1.3.1-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/zlib-1.3.1-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-zlib-1.3.1-1-x86_64.pkg.tar.zst
+Downloading msys2-libreadline-8.3.003-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libreadline-8.3.003-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libreadline-8.3.003-1-x86_64.pkg.tar.zst
+Downloading msys2-mpfr-4.2.2-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/mpfr-4.2.2-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-mpfr-4.2.2-1-x86_64.pkg.tar.zst
+Downloading msys2-libpcre-8.45-5-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libpcre-8.45-5-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libpcre-8.45-5-x86_64.pkg.tar.zst
+Downloading msys2-ncurses-6.5.20240831-2-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/ncurses-6.5.20240831-2-x86_64.pkg.tar.zst
+Successfully downloaded msys2-ncurses-6.5.20240831-2-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/601511c4f96fbeee
+-- Building  for Release
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/debug/lib/pkgconfig/ffnvcodec.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffnvcodec_x64-windows-static/lib/pkgconfig/ffnvcodec.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffnvcodec_x64-windows-static/debug/lib/pkgconfig/ffnvcodec.pc
+-- Up-to-date: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include
+-- Up-to-date: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec/dynlink_cuda.h
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec/dynlink_cuviddec.h
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec/dynlink_loader.h
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec/dynlink_nvcuvid.h
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/include/ffnvcodec/nvEncodeAPI.h
+-- Installing: C:/vcpkg/packages/ffnvcodec_x64-windows-static/share/ffnvcodec/copyright
+-- Performing post-build validation
+Elapsed time to handle ffnvcodec:x64-windows-static: 18 s
+Installing 6/16 vcpkg-cmake-get-vars:x64-windows-static@2025-05-29...
+vcpkg-cmake-get-vars:x64-windows-static@2025-05-29 package ABI: 85885dbe321a9c3954b4bc29ecbdaeecd8f9e96eb9150c057d010ab1d5ed0218
+Building vcpkg-cmake-get-vars:x64-windows-static@2025-05-29...
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/vcpkg_cmake_get_vars.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/cmake_get_vars
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/cmake_get_vars/CMakeLists.txt
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/cmake-get-vars.cmake.in
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/vcpkg-port-config.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-cmake-get-vars_x64-windows-static/share/vcpkg-cmake-get-vars/copyright
+-- Performing post-build validation
+Elapsed time to handle vcpkg-cmake-get-vars:x64-windows-static: 58.4 ms
+Installing 7/16 vcpkg-tool-meson:x64-windows-static@1.9.0#10...
+vcpkg-tool-meson:x64-windows-static@1.9.0#10 package ABI: 2283adc3d68a71378d163dbedc1c34cc084607acd0e16f8ac405cb08ce04cadc
+Building vcpkg-tool-meson:x64-windows-static@1.9.0#10...
+-- Installing: C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/copyright
+Downloading https://github.com/mesonbuild/meson/archive/1.9.0.tar.gz -> meson-1.9.0.tar.gz
+Successfully downloaded meson-1.9.0.tar.gz
+-- Applying patch C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/meson-intl.patch
+-- Applying patch C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/adjust-python-dep.patch
+-- Applying patch C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/adjust-args.patch
+-- Applying patch C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/remove-pkgconfig-specialization.patch
+-- Applying patch C:/vcpkg/packages/vcpkg-tool-meson_x64-windows-static/share/vcpkg-tool-meson/meson-56879d5.diff
+Downloading https://www.python.org/ftp/python/3.14.2/python-3.14.2-embed-amd64.zip -> python-3.14.2-embed-amd64.zip
+Successfully downloaded python-3.14.2-embed-amd64.zip
+-- Found Python version '3.14.2 at C:/vcpkg/downloads/tools/python/python-3.14.2-x64-1/python.exe'
+-- Using meson: C:/vcpkg/downloads/tools/meson-1.9.0-633807/meson.py
+-- Performing post-build validation
+Elapsed time to handle vcpkg-tool-meson:x64-windows-static: 1.3 s
+Installing 8/16 pkgconf:x64-windows-static@3.0.3...
+pkgconf:x64-windows-static@3.0.3 package ABI: 677a337b90ff836934ce2ae814f4942abb3b50e0c14cd5ebb98a2c28a789115b
+Building pkgconf:x64-windows-static@3.0.3...
+-- Found Python version '3.14.2 at C:/vcpkg/downloads/tools/python/python-3.14.2-x64-1/python.exe'
+-- Using meson: C:/vcpkg/downloads/tools/meson-1.9.0-633807/meson.py
+Downloading https://github.com/pkgconf/pkgconf/archive/pkgconf-3.0.3.tar.gz -> pkgconf-pkgconf-pkgconf-3.0.3.tar.gz
+Successfully downloaded pkgconf-pkgconf-pkgconf-3.0.3.tar.gz
+-- Extracting source C:/vcpkg/downloads/pkgconf-pkgconf-pkgconf-3.0.3.tar.gz
+-- Using source at C:/vcpkg/buildtrees/pkgconf/src/conf-3.0.3-bff6744efe.clean
+-- Configuring x64-windows-static-dbg
+-- Getting CMake variables for x64-windows-static
+-- Loading CMake variables from C:/vcpkg/buildtrees/pkgconf/cmake-get-vars_C_CXX-x64-windows-static.cmake.log
+-- Configuring x64-windows-static-dbg done
+-- Configuring x64-windows-static-rel
+-- Configuring x64-windows-static-rel done
+-- Package x64-windows-static-dbg
+-- Package x64-windows-static-rel
+-- Fixing pkgconfig file: C:/vcpkg/packages/pkgconf_x64-windows-static/lib/pkgconfig/libpkgconf.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/pkgconf_x64-windows-static/debug/lib/pkgconfig/libpkgconf.pc
+-- Installing: C:/vcpkg/packages/pkgconf_x64-windows-static/share/pkgconf/copyright
+-- Performing post-build validation
+Elapsed time to handle pkgconf:x64-windows-static: 16 s
+Installing 9/16 vcpkg-pkgconfig-get-modules:x64-windows-static@2024-04-03...
+vcpkg-pkgconfig-get-modules:x64-windows-static@2024-04-03 package ABI: 31717b8724829a218c60503ddb625a633e063de4c805db6fbb8bba5d02490aad
+Building vcpkg-pkgconfig-get-modules:x64-windows-static@2024-04-03...
+-- Installing: C:/vcpkg/packages/vcpkg-pkgconfig-get-modules_x64-windows-static/share/vcpkg-pkgconfig-get-modules/copyright
+-- Performing post-build validation
+Elapsed time to handle vcpkg-pkgconfig-get-modules:x64-windows-static: 56.5 ms
+Installing 10/16 amd-amf:x64-windows-static@1.4.35...
+amd-amf:x64-windows-static@1.4.35 package ABI: 1c97bbad56ac8642a95f73edc335711d61365649af874ad6a0ce594c833a64ee
+Building amd-amf:x64-windows-static@1.4.35...
+Downloading https://github.com/GPUOpen-LibrariesAndSDKs/AMF/archive/v1.4.35.tar.gz -> GPUOpen-LibrariesAndSDKs-AMF-v1.4.35.tar.gz
+Successfully downloaded GPUOpen-LibrariesAndSDKs-AMF-v1.4.35.tar.gz
+-- Extracting source C:/vcpkg/downloads/GPUOpen-LibrariesAndSDKs-AMF-v1.4.35.tar.gz
+-- Using source at C:/vcpkg/buildtrees/amd-amf/src/v1.4.35-4afa30e3bb.clean
+-- Up-to-date: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/Ambisonic2SRenderer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/AMFXInput.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/AudioCapture.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/Capture.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/ChromaKey.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/ColorSpace.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/Component.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/ComponentCaps.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/CursorCapture.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/DisplayCapture.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGAudioConverter.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGAudioDecoder.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGAudioEncoder.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGComponents.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGEncoderAV1.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGEncoderH264.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGEncoderHEVC.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGFileDemuxer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGFileMuxer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FFMPEGVideoDecoder.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/FRC.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/HQScaler.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/MediaSource.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/PreAnalysis.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/PreProcessing.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/SupportedCodecs.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoCapture.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoConverter.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoDecoderUVD.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoEncoderAV1.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoEncoderHEVC.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoEncoderVCE.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VideoStitch.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/VQEnhancer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/components/ZCamLiveStream.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/AudioBuffer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Buffer.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Compute.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/ComputeFactory.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Context.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/CurrentTime.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/D3D12AMF.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Data.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Debug.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Dump.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Factory.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Interface.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Plane.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Platform.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/PropertyStorage.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/PropertyStorageEx.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Result.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Surface.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Trace.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Variant.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/Version.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/include/AMF/core/VulkanAMF.h
+-- Installing: C:/vcpkg/packages/amd-amf_x64-windows-static/share/amd-amf/copyright
+-- Performing post-build validation
+Elapsed time to handle amd-amf:x64-windows-static: 33 s
+Installing 11/16 ffmpeg[amf,core,nvcodec,qsv]:x64-windows-static@7.1.1...
+ffmpeg[amf,core,nvcodec,qsv]:x64-windows-static@7.1.1 package ABI: e6d8e6bb588dfcf2efa8b8b44680e402e9e7158fcd35f7fa5e77984e536fbc0b
+Building ffmpeg[amf,core,nvcodec,qsv]:x64-windows-static@7.1.1...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\ffmpeg: info: installing overlay port from here
+Downloading https://github.com/ffmpeg/ffmpeg/archive/n7.1.1.tar.gz -> ffmpeg-ffmpeg-n7.1.1.tar.gz
+Successfully downloaded ffmpeg-ffmpeg-n7.1.1.tar.gz
+-- Extracting source C:/vcpkg/downloads/ffmpeg-ffmpeg-n7.1.1.tar.gz
+-- Applying patch 0001-create-lib-libraries.patch
+-- Applying patch 0002-fix-msvc-link.patch
+-- Applying patch 0003-fix-windowsinclude.patch
+-- Applying patch 0004-dependencies.patch
+-- Applying patch 0005-fix-nasm.patch
+-- Applying patch 0007-fix-lib-naming.patch
+-- Applying patch 0013-define-WINVER.patch
+-- Applying patch 0020-fix-aarch64-libswscale.patch
+-- Applying patch 0024-fix-osx-host-c11.patch
+-- Applying patch 0040-ffmpeg-add-av_stream_get_first_dts-for-chromium.patch
+-- Applying patch 0041-add-const-for-opengl-definition.patch
+-- Applying patch 0043-fix-miss-head.patch
+-- Applying patch patch/0001-avcodec-amfenc-add-query_timeout-option-for-h264-hev.patch
+-- Applying patch patch/0002-libavcodec-amfenc-reconfig-when-bitrate-change.patch
+-- Applying patch patch/0004-videotoolbox-changing-bitrate.patch
+-- Applying patch patch/0005-mediacodec-changing-bitrate.patch
+-- Applying patch patch/0006-dlopen-libva.patch
+-- Applying patch patch/0007-fix-linux-configure.patch
+-- Applying patch patch/0008-remove-amf-loop-query.patch
+-- Applying patch patch/0009-fix-nvenc-reconfigure-blur.patch
+-- Applying patch patch/0010.disable-loading-DLLs-from-app-dir.patch
+-- Applying patch patch/0011-android-mediacodec-encode-align-64.patch
+-- Applying patch patch/0012-fix-macos-big-sur-CVBufferCopyAttachments.patch
+-- Using source at C:/vcpkg/buildtrees/ffmpeg/src/n7.1.1-d406cb7145.clean
+Downloading msys2-automake1.16-1.16.5-1-any.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/automake1.16-1.16.5-1-any.pkg.tar.zst
+Successfully downloaded msys2-automake1.16-1.16.5-1-any.pkg.tar.zst
+-- Using cached msys2-bash-5.3.009-1-x86_64.pkg.tar.zst
+-- Using cached msys2-coreutils-8.32-5-x86_64.pkg.tar.zst
+-- Using cached msys2-file-5.46-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gawk-5.3.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-grep-1~3.0-7-x86_64.pkg.tar.zst
+-- Using cached msys2-gzip-1.14-1-x86_64.pkg.tar.zst
+-- Using cached msys2-diffutils-3.12-1-x86_64.pkg.tar.zst
+-- Using cached msys2-make-4.4.1-2-x86_64.pkg.tar.zst
+-- Using cached msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-sed-4.9-1-x86_64.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+Downloading msys2-perl-5.40.3-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/perl-5.40.3-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-perl-5.40.3-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libiconv-1.18-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libintl-0.22.5-1-x86_64.pkg.tar.zst
+-- Using cached msys2-gmp-6.3.0-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gcc-libs-15.2.0-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libbz2-1.0.8-4-x86_64.pkg.tar.zst
+-- Using cached msys2-liblzma-5.8.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libzstd-1.5.7-1-x86_64.pkg.tar.zst
+-- Using cached msys2-zlib-1.3.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libreadline-8.3.003-1-x86_64.pkg.tar.zst
+-- Using cached msys2-mpfr-4.2.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libpcre-8.45-5-x86_64.pkg.tar.zst
+Downloading msys2-libxcrypt-4.5.2-1-x86_64.pkg.tar.zst, trying https://mirror.msys2.org/msys/x86_64/libxcrypt-4.5.2-1-x86_64.pkg.tar.zst
+Successfully downloaded msys2-libxcrypt-4.5.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-ncurses-6.5.20240831-2-x86_64.pkg.tar.zst
+-- Applying patch C:/vcpkg/scripts/cmake/compile_wrapper_consider_clang-cl.patch
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/e2658da9dc9ffbb3
+-- Getting CMake variables for x64-windows-static
+-- Loading CMake variables from C:/vcpkg/buildtrees/ffmpeg/cmake-get-vars_C_CXX-x64-windows-static.cmake.log
+-- Using cached msys2-automake1.16-1.16.5-1-any.pkg.tar.zst
+-- Using cached msys2-bash-5.3.009-1-x86_64.pkg.tar.zst
+-- Using cached msys2-coreutils-8.32-5-x86_64.pkg.tar.zst
+-- Using cached msys2-file-5.46-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gawk-5.3.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-grep-1~3.0-7-x86_64.pkg.tar.zst
+-- Using cached msys2-gzip-1.14-1-x86_64.pkg.tar.zst
+-- Using cached msys2-diffutils-3.12-1-x86_64.pkg.tar.zst
+-- Using cached msys2-make-4.4.1-2-x86_64.pkg.tar.zst
+-- Using cached msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-sed-4.9-1-x86_64.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using cached msys2-perl-5.40.3-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libiconv-1.18-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libintl-0.22.5-1-x86_64.pkg.tar.zst
+-- Using cached msys2-gmp-6.3.0-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gcc-libs-15.2.0-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libbz2-1.0.8-4-x86_64.pkg.tar.zst
+-- Using cached msys2-liblzma-5.8.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libzstd-1.5.7-1-x86_64.pkg.tar.zst
+-- Using cached msys2-zlib-1.3.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libreadline-8.3.003-1-x86_64.pkg.tar.zst
+-- Using cached msys2-mpfr-4.2.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libpcre-8.45-5-x86_64.pkg.tar.zst
+-- Using cached msys2-libxcrypt-4.5.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-ncurses-6.5.20240831-2-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/e2658da9dc9ffbb3
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Building Options: --toolchain=msvc --disable-shared --enable-static --enable-pic --disable-everything --disable-programs --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-network --disable-appkit --disable-coreimage --disable-metal --disable-sdl2 --disable-securetransport --disable-vulkan --disable-audiotoolbox --disable-v4l2-m2m --disable-debug --disable-valgrind-backtrace --disable-large-tests --disable-bzlib --disable-avdevice --enable-avcodec --enable-avformat --disable-avfilter --disable-swresample --disable-swscale --disable-postproc --enable-decoder=h264 --enable-decoder=hevc --enable-parser=h264 --enable-parser=hevc --enable-bsf=h264_mp4toannexb --enable-bsf=hevc_mp4toannexb  --enable-bsf=h264_metadata --enable-bsf=hevc_metadata --enable-muxer=mp4 --enable-protocol=file  --pkg-config=C:/vcpkg/installed/x64-windows-static/tools/pkgconf/pkgconf.exe --target-os=win32 --toolchain=msvc --cc=cl --enable-gpl --enable-d3d11va --enable-hwaccel=h264_d3d11va --enable-hwaccel=hevc_d3d11va --enable-hwaccel=h264_d3d11va2 --enable-hwaccel=hevc_d3d11va2 --enable-cuda --enable-ffnvcodec --enable-hwaccel=h264_nvdec --enable-hwaccel=hevc_nvdec --enable-amf --enable-encoder=h264_amf --enable-encoder=hevc_amf --enable-encoder=h264_nvenc --enable-encoder=hevc_nvenc --enable-libmfx --enable-encoder=h264_qsv --enable-encoder=hevc_qsv  --arch=x86_64 --disable-inline-asm --cc=cl.exe --host_cc=cl.exe --cxx=cl.exe --windres=rc.exe --ld=link.exe --ar='ar-lib lib.exe' --ranlib=: --enable-cross-compile --extra-cflags=-DHAVE_UNISTD_H=0 --pkg-config=C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f/mingw64/bin/pkg-config.exe --pkg-config-flags=--static
+-- Building Release Options: --enable-optimizations --extra-ldflags=-libpath:"C:/vcpkg/installed/x64-windows-static/lib"
+-- Building ffmpeg for Release
+-- Building Debug Options: --disable-optimizations --extra-ldflags=-libpath:"C:/vcpkg/installed/x64-windows-static/debug/lib"
+-- Building ffmpeg for Debug
+CMake Warning at scripts/cmake/vcpkg_replace_string.cmake:17 (message):
+  vcpkg_replace_string made no changes.
+Call Stack (most recent call first):
+  D:/a/itcnet-client/itcnet-client/res/vcpkg/ffmpeg/portfile.cmake:537 (vcpkg_replace_string)
+  scripts/ports.cmake:209 (include)
+
+
+CMake Warning at scripts/cmake/vcpkg_replace_string.cmake:17 (message):
+  vcpkg_replace_string made no changes.
+Call Stack (most recent call first):
+  D:/a/itcnet-client/itcnet-client/res/vcpkg/ffmpeg/portfile.cmake:537 (vcpkg_replace_string)
+  scripts/ports.cmake:209 (include)
+
+
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/lib/pkgconfig/libavcodec.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/lib/pkgconfig/libavformat.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/lib/pkgconfig/libavutil.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/debug/lib/pkgconfig/libavcodec.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/debug/lib/pkgconfig/libavformat.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/ffmpeg_x64-windows-static/debug/lib/pkgconfig/libavutil.pc
+-- Dependencies (release): libmfx;user32;bcrypt
+-- Dependencies (debug):   libmfx;user32;bcrypt
+-- Installing: C:/vcpkg/packages/ffmpeg_x64-windows-static/share/ffmpeg/copyright
+-- Performing post-build validation
+Elapsed time to handle ffmpeg:x64-windows-static: 7.3 min
+Installing 12/16 libjpeg-turbo:x64-windows-static@3.2.0...
+libjpeg-turbo:x64-windows-static@3.2.0 package ABI: 9b8948d92ca1add82a5c26dd4abf05852dfed96af802f8363d3f8d6aa2287196
+Building libjpeg-turbo:x64-windows-static@3.2.0...
+Downloading https://github.com/libjpeg-turbo/libjpeg-turbo/archive/3.2.0.tar.gz -> libjpeg-turbo-libjpeg-turbo-3.2.0.tar.gz
+Successfully downloaded libjpeg-turbo-libjpeg-turbo-3.2.0.tar.gz
+-- Extracting source C:/vcpkg/downloads/libjpeg-turbo-libjpeg-turbo-3.2.0.tar.gz
+-- Applying patch add-options-for-docs-headers.patch
+-- Applying patch workaround_cmake_system_processor.patch
+-- Using source at C:/vcpkg/buildtrees/libjpeg-turbo/src/3.2.0-3cdbbb0a83.clean
+-- Configuring x64-windows-static
+-- Building x64-windows-static-dbg
+-- Building x64-windows-static-rel
+-- Fixing pkgconfig file: C:/vcpkg/packages/libjpeg-turbo_x64-windows-static/lib/pkgconfig/libjpeg.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/libjpeg-turbo_x64-windows-static/lib/pkgconfig/libturbojpeg.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/libjpeg-turbo_x64-windows-static/debug/lib/pkgconfig/libjpeg.pc
+-- Fixing pkgconfig file: C:/vcpkg/packages/libjpeg-turbo_x64-windows-static/debug/lib/pkgconfig/libturbojpeg.pc
+-- Installing: C:/vcpkg/packages/libjpeg-turbo_x64-windows-static/share/libjpeg-turbo/copyright
+-- Performing post-build validation
+Elapsed time to handle libjpeg-turbo:x64-windows-static: 35 s
+Installing 13/16 vcpkg-msbuild:x64-windows-static@2023-08-08...
+vcpkg-msbuild:x64-windows-static@2023-08-08 package ABI: a8b92bb7bb03c448c4bded31805ea994d24a6ea4cdae87a19dd2086a51d04bed
+Building vcpkg-msbuild:x64-windows-static@2023-08-08...
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/vcpkg_msbuild.props.in
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/vcpkg_msbuild.targets.in
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/z_vcpkg_msbuild_create_props.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/vcpkg_msbuild_install.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/vcpkg-port-config.cmake
+-- Installing: C:/vcpkg/packages/vcpkg-msbuild_x64-windows-static/share/vcpkg-msbuild/copyright
+-- Performing post-build validation
+Elapsed time to handle vcpkg-msbuild:x64-windows-static: 61.7 ms
+Installing 14/16 libvpx:x64-windows-static@1.15.2...
+libvpx:x64-windows-static@1.15.2 package ABI: 9ccc84cb44ebad12878012b54c7fedaa4abad33d04faa22f50b5ca790cde0456
+Building libvpx:x64-windows-static@1.15.2...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\libvpx: info: installing overlay port from here
+Downloading https://github.com/webmproject/libvpx/archive/v1.15.2.tar.gz -> webmproject-libvpx-v1.15.2.tar.gz
+Successfully downloaded webmproject-libvpx-v1.15.2.tar.gz
+-- Extracting source C:/vcpkg/downloads/webmproject-libvpx-v1.15.2.tar.gz
+-- Applying patch 0003-add-uwp-v142-and-v143-support.patch
+-- Applying patch 0004-remove-library-suffixes.patch
+-- Using source at C:/vcpkg/buildtrees/libvpx/src/v1.15.2-796104bbf7.clean
+-- Using cached msys2-make-4.4.1-2-x86_64.pkg.tar.zst
+-- Using cached msys2-perl-5.40.3-1-x86_64.pkg.tar.zst
+-- Using cached msys2-bash-5.3.009-1-x86_64.pkg.tar.zst
+-- Using cached msys2-coreutils-8.32-5-x86_64.pkg.tar.zst
+-- Using cached msys2-file-5.46-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gawk-5.3.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-grep-1~3.0-7-x86_64.pkg.tar.zst
+-- Using cached msys2-gzip-1.14-1-x86_64.pkg.tar.zst
+-- Using cached msys2-diffutils-3.12-1-x86_64.pkg.tar.zst
+-- Using cached msys2-pkgconf-2.5.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-sed-4.9-1-x86_64.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libintl-0.22.5-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libxcrypt-4.5.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libiconv-1.18-1-x86_64.pkg.tar.zst
+-- Using cached msys2-gmp-6.3.0-2-x86_64.pkg.tar.zst
+-- Using cached msys2-gcc-libs-15.2.0-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libbz2-1.0.8-4-x86_64.pkg.tar.zst
+-- Using cached msys2-liblzma-5.8.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libzstd-1.5.7-1-x86_64.pkg.tar.zst
+-- Using cached msys2-zlib-1.3.1-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libreadline-8.3.003-1-x86_64.pkg.tar.zst
+-- Using cached msys2-mpfr-4.2.2-1-x86_64.pkg.tar.zst
+-- Using cached msys2-libpcre-8.45-5-x86_64.pkg.tar.zst
+-- Using cached msys2-ncurses-6.5.20240831-2-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/9181087bf6e6a4f1
+-- Generating makefile
+-- Generating MSBuild projects
+-- Getting CMake variables for x64-windows-static
+-- Loading CMake variables from C:/vcpkg/buildtrees/libvpx/cmake-get-vars_C_CXX-x64-windows-static.cmake.log
+-- Building vpx.vcxproj for Release
+-- Building vpx.vcxproj for Debug
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vp8.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vp8cx.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vp8dx.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_codec.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_decoder.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_encoder.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_ext_ratectrl.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_frame_buffer.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_image.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_integer.h
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/include/vpx/vpx_tpl.h
+-- Fixing pkgconfig file: C:/vcpkg/packages/libvpx_x64-windows-static/lib/pkgconfig/vpx.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/libvpx_x64-windows-static/debug/lib/pkgconfig/vpx.pc
+-- Installing: C:/vcpkg/packages/libvpx_x64-windows-static/share/libvpx/copyright
+-- Performing post-build validation
+Elapsed time to handle libvpx:x64-windows-static: 2.5 min
+Installing 15/16 libyuv:x64-windows-static@1857...
+libyuv:x64-windows-static@1857 package ABI: 3010b86719398e2ab4519d38322bacfa8ae7c1aaee9153cba9456420dc2daf0a
+Building libyuv:x64-windows-static@1857...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\libyuv: info: installing overlay port from here
+-- Fetching https://chromium.googlesource.com/libyuv/libyuv 0faf8dd0e004520a61a603a4d2996d5ecc80dc3f...
+-- Extracting source C:/vcpkg/downloads/libyuv-0faf8dd0e004520a61a603a4d2996d5ecc80dc3f.tar.gz
+-- Applying patch fix-cmakelists.patch
+-- Using source at C:/vcpkg/buildtrees/libyuv/src/5ecc80dc3f-ef1990f063.clean
+-- Getting CMake variables for x64-windows-static
+-- Loading CMake variables from C:/vcpkg/buildtrees/libyuv/cmake-get-vars_C_CXX-x64-windows-static.cmake.log
+-- Set compiler to clang-cl when using MSVC
+-- Using clang target x86_64-pc-windows-msvc
+-- Configuring x64-windows-static-dbg
+-- Configuring x64-windows-static-rel
+-- Building x64-windows-static-dbg
+-- Building x64-windows-static-rel
+-- Installing: C:/vcpkg/packages/libyuv_x64-windows-static/share/libyuv/copyright
+CMake Warning at D:/a/itcnet-client/itcnet-client/res/vcpkg/libyuv/portfile.cmake:77 (message):
+  Use MSVC to compile libyuv results in a very slow library.
+  (https://github.com/microsoft/vcpkg/issues/28446)
+Call Stack (most recent call first):
+  scripts/ports.cmake:209 (include)
+
+
+-- Installing: C:/vcpkg/packages/libyuv_x64-windows-static/share/libyuv/usage
+-- Performing post-build validation
+Elapsed time to handle libyuv:x64-windows-static: 23 s
+Installing 16/16 opus:x64-windows-static@1.5.2...
+opus:x64-windows-static@1.5.2 package ABI: 16c834e6d914234e7dcfec45605c427348070c8358f1608bbb2ae7f2fa48328d
+Building opus:x64-windows-static@1.5.2...
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\opus: info: installing overlay port from here
+Downloading https://github.com/xiph/opus/archive/v1.5.2.tar.gz -> xiph-opus-v1.5.2.tar.gz
+Successfully downloaded xiph-opus-v1.5.2.tar.gz
+-- Extracting source C:/vcpkg/downloads/xiph-opus-v1.5.2.tar.gz
+-- Applying patch fix-pkgconfig-version.patch
+-- Using source at C:/vcpkg/buildtrees/opus/src/v1.5.2-0e66c71300.clean
+-- Configuring x64-windows-static
+-- Building x64-windows-static-dbg
+-- Building x64-windows-static-rel
+-- Fixing pkgconfig file: C:/vcpkg/packages/opus_x64-windows-static/lib/pkgconfig/opus.pc
+-- Using cached msys2-mingw-w64-x86_64-pkgconf-1~2.5.1-1-any.pkg.tar.zst
+-- Using cached msys2-msys2-runtime-3.6.5-1-x86_64.pkg.tar.zst
+-- Using msys root at C:/vcpkg/downloads/tools/msys2/3e71d1f8e22ab23f
+-- Fixing pkgconfig file: C:/vcpkg/packages/opus_x64-windows-static/debug/lib/pkgconfig/opus.pc
+-- Installing: C:/vcpkg/packages/opus_x64-windows-static/share/opus/copyright
+-- Performing post-build validation
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\opus\portfile.cmake: warning: binaries built by this port link with C RunTimes ("CRTs") inconsistent with those requested by the triplet and deployment structure. If the triplet is intended to only use the release CRT, you should add set(VCPKG_POLICY_ONLY_RELEASE_CRT enabled) to the triplet .cmake file. To suppress this check entirely, add set(VCPKG_POLICY_SKIP_CRT_LINKAGE_CHECK enabled) to the triplet .cmake if this is triplet-wide, or to portfile.cmake if this is specific to the port. You can inspect the binaries with: dumpbin.exe /directives mylibfile.lib
+C:\vcpkg\packages\opus_x64-windows-static: note: the binaries are relative to ${CURRENT_PACKAGES_DIR} here
+note: The following binaries should link with only: Static Debug (/MTd)
+note: debug/lib/opus.lib links with: Dynamic Debug (/MDd)
+note: The following binaries should link with only: Static Release (/MT)
+note: lib/opus.lib links with: Dynamic Release (/MD)
+D:\a\itcnet-client\itcnet-client\./res/vcpkg\opus\portfile.cmake: warning: Found 1 post-build check problem(s). These are usually caused by bugs in portfile.cmake or the upstream build system. Please correct these before submitting this port to the curated registry.
+Elapsed time to handle opus:x64-windows-static: 23 s
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Some packages did not declare an SPDX license. Check the `copyright` file for each package for more information about their licensing.
+Packages installed in this vcpkg installation declare the following licenses:
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+MIT
+aom provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(AOM CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE AOM::aom)
+
+aom provides pkg-config modules:
+
+  # Alliance for Open Media AV1 codec library v3.14.1.
+  aom
+
+mfx-dispatch provides pkg-config modules:
+
+  # Intel Media SDK Dispatched static library
+  libmfx
+
+ffmpeg provides pkg-config modules:
+
+  # FFmpeg codec library
+  libavcodec
+
+  # FFmpeg container format library
+  libavformat
+
+  # FFmpeg utility library
+  libavutil
+
+libjpeg-turbo is compatible with built-in implementation-agnostic CMake targets:
+
+    find_package(JPEG REQUIRED)
+    target_link_libraries(main PRIVATE JPEG::JPEG)
+
+libjpeg-turbo provides CMake targets for the TurboJPEG C API:
+
+    find_package(libjpeg-turbo CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE $<IF:$<TARGET_EXISTS:libjpeg-turbo::turbojpeg>,libjpeg-turbo::turbojpeg,libjpeg-turbo::turbojpeg-static>)
+
+libvpx provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(unofficial-libvpx CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE unofficial::libvpx::libvpx)
+
+libvpx provides pkg-config modules:
+
+  # WebM Project VPx codec implementation
+  vpx
+
+libyuv provides CMake targets:
+
+    find_package(libyuv CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE yuv)
+
+    # WARNING
+    # You are using MSVC to compile libyuv, which results in a very slow library.
+    # MSVC won't compile any of the acceleration codes.
+    # See workarounds: https://github.com/microsoft/vcpkg/issues/28446
+
+opus provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(Opus CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Opus::opus)
+
+opus provides pkg-config modules:
+
+  # Opus IETF audio codec ( build)
+  opus
+
+All requested installations completed successfully in: 16 min
